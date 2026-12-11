@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>쿠팡플레이 정밀 서버시계 & 20:00 정각 광클 통합 스위트 (투폰 QR 동기화 에디션)</title>
+    <title>쿠팡플레이 정밀 서버시계 & 20:00 정각 광클 통합 스위트</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- QRious: 클라이언트 즉시 QR코드 생성 라이브러리 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-    <!-- Google Fonts: Inter, JetBrains Mono, Noto Sans KR -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800;900&family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -33,7 +33,6 @@
         };
     </script>
     <style>
-        /* 무스크롤 100dvh 고정 및 모바일 터치 하이라이트 제거 */
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -54,13 +53,11 @@
             user-select: text;
         }
 
-        /* 고정폭 숫자 정렬: 밀리초 변화 시 1px의 좌우 흔들림도 원천 차단 */
         .tabular-strict {
             font-variant-numeric: tabular-nums;
             font-feature-settings: "tnum" 1, "zero" 1;
         }
 
-        /* 즉각적인 터치·클릭 피드백 */
         .btn-press {
             transition: transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease;
         }
@@ -68,7 +65,6 @@
             transform: scale(0.98);
         }
 
-        /* 슬림 커스텀 스크롤바 */
         .thin-scroll::-webkit-scrollbar {
             width: 4px;
             height: 4px;
@@ -80,7 +76,7 @@
 
         /* [좌측 카드 1] 공식 서버시간 타이포그래피 */
         .server-clock-wrap {
-            font-size: clamp(1.7rem, min(2.7vw, 5.0dvh), 2.65rem);
+            font-size: clamp(1.6rem, min(5.5vw, 4.6dvh), 2.55rem);
             line-height: 1;
         }
         .server-hms {
@@ -101,12 +97,12 @@
             color: #94a3b8;
         }
 
-        /* [좌측 카드 2] 실전 20:00:00 정각 카운트다운 초대형 밀리초 (즉각 적색 전환, transition 절대 없음) */
+        /* [좌측 카드 2] 실전 20:00:00 정각 카운트다운 초대형 밀리초 (절대 겹침/잘림 방지) */
         .cd-hms {
             display: inline-block;
             width: 8ch;
             text-align: right;
-            font-size: clamp(1.6rem, min(2.7vw, 5.3dvh), 2.95rem);
+            font-size: clamp(1.5rem, min(5.2vw, 4.8dvh), 2.85rem);
             line-height: 1;
             font-weight: 800;
             letter-spacing: -0.025em;
@@ -125,16 +121,16 @@
             display: inline-block;
             width: 4.15ch;
             text-align: left;
-            font-size: clamp(3.25rem, min(13vw, 11.2dvh), 5.1rem);
-            line-height: 0.92;
+            font-size: clamp(3.0rem, min(13vw, 9.8dvh), 4.9rem);
+            line-height: 0.95;
             font-weight: 900;
             letter-spacing: -0.03em;
             transition: none !important;
         }
         @media (min-width: 1280px) {
             .cd-ms {
-                font-size: clamp(4.1rem, min(6.5vw, 14.5dvh), 7.2rem);
-                line-height: 0.92;
+                font-size: clamp(4.0rem, min(6.2vw, 13.5dvh), 6.8rem);
+                line-height: 0.95;
             }
         }
         .ms-pure-white {
@@ -146,7 +142,7 @@
             transition: none !important;
         }
 
-        /* 쿠플 앱 영점 미세조정 커스텀 레인지 슬라이더 (모바일 터치 친화적 20px 핸들) */
+        /* 쿠플 앱 영점 미세조정 커스텀 레인지 슬라이더 */
         .app-offset-slider {
             -webkit-appearance: none;
             appearance: none;
@@ -180,34 +176,34 @@
 </head>
 <body class="flex flex-col w-full h-[100dvh] overflow-hidden bg-matteBg">
 
-    <!-- ================= 상단 고정 50px 통합 헤더 ================= -->
-    <header class="shrink-0 h-[50px] px-2 sm:px-4 border-b border-cardBorder bg-[#0a0d14] flex items-center justify-between gap-1.5 sm:gap-2">
-        <!-- 좌측: 브랜드 + FPS + 다중 표준시 교차검증 + T-90s 클럭잠금 + Wake Lock 배지 -->
+    <!-- ================= 상단 고정 48px 통합 헤더 ================= -->
+    <header class="shrink-0 h-[48px] px-2 sm:px-4 border-b border-cardBorder bg-[#0a0d14] flex items-center justify-between gap-1.5 sm:gap-2">
+        <!-- 좌측: 브랜드 + FPS + 표준시 동기화 상태 -->
         <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
-            <span class="px-2 py-0.5 rounded-md bg-[#00A7F6]/15 border border-[#00A7F6]/40 text-[#00A7F6] text-[10px] font-black tracking-tight shrink-0">
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#00A7F6]/15 border border-[#00A7F6]/40 text-[#00A7F6] text-[10px] font-black tracking-tight shrink-0">
                 COUPANG PLAY
             </span>
-            <div class="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-md bg-cardBg border border-cardBorder shrink-0">
+            <div class="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-md bg-cardBg border border-cardBorder shrink-0">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span id="liveFpsBadge" class="font-mono text-[10.5px] font-bold text-emerald-300 tabular-strict whitespace-nowrap">
                     LIVE · 60fps
                 </span>
             </div>
-            <div class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-cardBg border border-cardBorder min-w-0 truncate">
+            <div class="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-md bg-cardBg border border-cardBorder min-w-0 truncate">
                 <span id="ntpStatusDot" class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
                 <span id="ntpAccuracyText" class="text-[10.5px] font-medium text-slate-200 truncate tabular-strict">
-                    표준시 최소-RTT 동기화 준비중...
+                    표준시 동기화 준비중...
                 </span>
             </div>
             <div id="lockWindowBadge" class="hidden xl:flex items-center gap-1 px-2 py-1 rounded-md bg-cardBg border border-cardBorder text-[10.5px] font-mono font-semibold text-slate-400 shrink-0 tabular-strict">
                 🔓 자동보정 (30s)
             </div>
-            <div id="wakeLockBadge" class="hidden md:flex items-center gap-1 px-2 py-1 rounded-md bg-cardBg border border-cardBorder text-[10px] font-bold text-slate-400 shrink-0">
+            <div id="wakeLockBadge" class="hidden xl:flex items-center gap-1 px-2 py-1 rounded-md bg-cardBg border border-cardBorder text-[10px] font-bold text-slate-400 shrink-0">
                 🌙 화면유지 대기
             </div>
         </div>
 
-        <!-- 중앙: 뷰 전환 탭 (⚡ 통합 뷰 [PC 2분할] / ⏱️ 실전 시계 / 🎯 광클 연습) -->
+        <!-- 중앙: 뷰 전환 탭 -->
         <div class="flex items-center gap-0.5 sm:gap-1 bg-[#111623] border border-cardBorder p-0.5 rounded-lg shrink-0">
             <button type="button" data-view="split"
                 class="view-tab-btn hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-[#00A7F6] text-white">
@@ -223,7 +219,7 @@
             </button>
         </div>
 
-        <!-- 우측: [📲 2번폰 QR전송] + 오디오 활성화 배지 + 재동기화 -->
+        <!-- 우측: [📲 2번폰 QR전송] + 오디오 배지 + 재동기화 -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button id="openQrSyncBtn" type="button"
                 class="px-2 sm:px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/60 text-white text-[10.5px] font-extrabold whitespace-nowrap flex items-center gap-1 shadow-sm shadow-indigo-500/20 btn-press">
@@ -242,71 +238,72 @@
         </div>
     </header>
 
-    <!-- ================= 메인 워크스페이스 (데스크톱 좌 1.32fr : 우 1fr) ================= -->
-    <main id="mainWorkspace" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1.32fr_1fr] gap-2.5 sm:gap-3 p-2 sm:p-3 overflow-hidden">
+    <!-- ================= 메인 워크스페이스 ================= -->
+    <main id="mainWorkspace" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1.32fr_1fr] gap-2 sm:gap-3 p-2 sm:p-3 overflow-hidden">
 
         <!-- =====================================================================
              [좌측 패널] 쿠팡플레이 공식 서버시간 & 20:00:00 실전 오픈 카운트다운
+             - 모바일·PC 모두 세로 압축(겹침) 방지를 위해 overflow-y-auto 및 카드 shrink-0 보장
              ===================================================================== -->
-        <div id="panelLiveClock" class="min-h-0 flex flex-col gap-2.5 overflow-y-auto lg:overflow-hidden thin-scroll">
+        <div id="panelLiveClock" class="min-h-0 flex flex-col gap-2 sm:gap-2.5 overflow-y-auto thin-scroll pb-2 lg:pb-0">
 
-            <!-- [카드 1] 공식 서버시간 (선입력 미포함 순수정각) & Keep-Alive 6R RTT 진단 -->
-            <section class="shrink-0 lg:shrink min-h-[196px] rounded-xl bg-cardBg border border-cardBorder p-3 sm:p-4 flex flex-col justify-between">
+            <!-- [카드 1] 공식 서버시간 & Keep-Alive 6R RTT 진단 -->
+            <section class="shrink-0 rounded-xl bg-cardBg border border-cardBorder p-2.5 sm:p-3.5 flex flex-col gap-2">
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold tracking-wider bg-[#ff2e4c]/15 text-[#ff2e4c] border border-[#ff2e4c]/40">
+                            <span class="inline-block px-1.5 py-0.5 rounded-md text-[9.5px] font-mono font-extrabold tracking-wider bg-[#ff2e4c]/15 text-[#ff2e4c] border border-[#ff2e4c]/40">
                                 OFFICIAL SERVER
                             </span>
-                            <span id="syncPrecisionChip" class="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#151c2c] text-emerald-300 border border-cardBorder tabular-strict">
+                            <span id="syncPrecisionChip" class="inline-block px-1.5 py-0.5 rounded-md text-[9.5px] font-mono font-bold bg-[#151c2c] text-emerald-300 border border-cardBorder tabular-strict">
                                 정밀도 ±0.0ms
                             </span>
-                            <span id="phone1LockedTopChip" class="hidden px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-500/20 text-indigo-200 border border-indigo-400/50 tabular-strict">
+                            <span id="phone1LockedTopChip" class="hidden px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold bg-indigo-500/20 text-indigo-200 border border-indigo-400/50 tabular-strict">
                                 🔒 1번폰 유선랜 고정모드
                             </span>
                         </div>
-                        <h2 class="text-xs sm:text-sm font-extrabold text-slate-100 mt-1">
+                        <h2 class="text-[11.5px] sm:text-sm font-extrabold text-slate-100 mt-1">
                             쿠팡플레이 공식 서버시간 (선입력 미포함 순수정각)
                         </h2>
                     </div>
                     <div class="text-right shrink-0">
-                        <div class="font-mono text-[10.5px] text-slate-400">www.coupangplay.com</div>
-                        <div id="kstDateText" class="font-mono text-[10.5px] text-slate-500 mt-0.5 tabular-strict">
-                            2026.12.10 (목) KST
+                        <div class="font-mono text-[10px] text-slate-400">www.coupangplay.com</div>
+                        <div id="kstDateText" class="font-mono text-[10px] text-slate-500 mt-0.5 tabular-strict">
+                            2026.12.11 (금) KST
                         </div>
                     </div>
                 </div>
 
                 <!-- 중앙 디지털 서버 시계 -->
-                <div class="my-1.5 flex flex-col items-center justify-center">
+                <div class="py-1 flex flex-col items-center justify-center">
                     <div class="server-clock-wrap flex items-baseline justify-center font-mono tabular-strict">
                         <span id="coupangHms" class="server-hms">00:00:00</span>
                         <span id="coupangMs" class="server-ms">.000</span>
                     </div>
                 </div>
 
-                <!-- Keep-Alive 6라운드 RTT 실측 그리드 & 1번폰 유선핑 고정 안내 -->
-                <div class="flex flex-col gap-1.5">
-                    <div id="locked1OverrideNotice" class="hidden px-2.5 py-1 rounded-lg bg-indigo-950/70 border border-indigo-400/60 text-[10.5px] font-bold text-indigo-200 flex items-center justify-between gap-2 tabular-strict">
-                        <span>🔒 선입력은 1번폰 유선랜(<strong id="locked1NoticeLeadTxt" class="text-cyan-300">+6.3ms</strong>) 고정중 (현재 기기 Wi-Fi 핑 무시)</span>
-                        <span class="text-[9.5px] font-mono text-indigo-300 shrink-0">2번폰 실전모드</span>
+                <!-- Keep-Alive 6라운드 RTT 실측 그리드 -->
+                <div class="flex flex-col gap-1">
+                    <div id="locked1OverrideNotice" class="hidden px-2.5 py-1 rounded-lg bg-indigo-950/70 border border-indigo-400/60 text-[10px] font-bold text-indigo-200 flex items-center justify-between gap-2 tabular-strict">
+                        <span>🔒 선입력은 1번폰 유선랜(<strong id="locked1NoticeLeadTxt" class="text-cyan-300">+6.3ms</strong>) 고정중 (현재 기기 핑 무시)</span>
+                        <span class="text-[9px] font-mono text-indigo-300 shrink-0">2번폰 모드</span>
                     </div>
 
-                    <div class="flex items-center justify-between text-[10.5px] text-slate-400">
-                        <span class="font-semibold text-slate-300">현재 기기 Keep-Alive 6R RTT (하위 4개 채택)</span>
-                        <span id="rttMeasureState" class="font-mono text-[10px] text-cyan-300">측정 준비</span>
+                    <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                        <span class="font-semibold text-slate-300 truncate">Keep-Alive 6R RTT (하위 4개 채택)</span>
+                        <span id="rttMeasureState" class="font-mono text-[9.5px] text-cyan-300 shrink-0">측정 준비</span>
                     </div>
 
                     <div id="rttRoundsGrid" class="grid grid-cols-6 gap-1">
-                        <div class="py-0.5 px-1 rounded-md bg-[#090c13] border border-cardBorder text-center font-mono text-[9.5px] text-slate-500 tabular-strict">R1 --</div>
-                        <div class="py-0.5 px-1 rounded-md bg-[#090c13] border border-cardBorder text-center font-mono text-[9.5px] text-slate-500 tabular-strict">R2 --</div>
-                        <div class="py-0.5 px-1 rounded-md bg-[#090c13] border border-cardBorder text-center font-mono text-[9.5px] text-slate-500 tabular-strict">R3 --</div>
-                        <div class="py-0.5 px-1 rounded-md bg-[#090c13] border border-cardBorder text-center font-mono text-[9.5px] text-slate-500 tabular-strict">R4 --</div>
-                        <div class="py-0.5 px-1 rounded-md bg-[#090c13] border border-cardBorder text-center font-mono text-[9.5px] text-slate-500 tabular-strict">R5 --</div>
-                        <div class="py-0.5 px-1 rounded-md bg-[#090c13] border border-cardBorder text-center font-mono text-[9.5px] text-slate-500 tabular-strict">R6 --</div>
+                        <div class="py-0.5 px-0.5 rounded bg-[#090c13] border border-cardBorder text-center font-mono text-[9px] text-slate-500 tabular-strict">R1 --</div>
+                        <div class="py-0.5 px-0.5 rounded bg-[#090c13] border border-cardBorder text-center font-mono text-[9px] text-slate-500 tabular-strict">R2 --</div>
+                        <div class="py-0.5 px-0.5 rounded bg-[#090c13] border border-cardBorder text-center font-mono text-[9px] text-slate-500 tabular-strict">R3 --</div>
+                        <div class="py-0.5 px-0.5 rounded bg-[#090c13] border border-cardBorder text-center font-mono text-[9px] text-slate-500 tabular-strict">R4 --</div>
+                        <div class="py-0.5 px-0.5 rounded bg-[#090c13] border border-cardBorder text-center font-mono text-[9px] text-slate-500 tabular-strict">R5 --</div>
+                        <div class="py-0.5 px-0.5 rounded bg-[#090c13] border border-cardBorder text-center font-mono text-[9px] text-slate-500 tabular-strict">R6 --</div>
                     </div>
 
-                    <div class="rounded-lg bg-[#090c13] border border-cardBorder px-2.5 py-1 flex flex-wrap items-center justify-between gap-x-2 font-mono text-[10.5px] tabular-strict">
+                    <div class="rounded-lg bg-[#090c13] border border-cardBorder px-2.5 py-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono text-[10px] tabular-strict">
                         <span class="text-slate-400">현재 RTT <strong id="metricValidRtt" class="text-slate-100">12.6ms</strong></span>
                         <span class="text-slate-700">|</span>
                         <span class="text-slate-400">적용 선입력 <strong id="metricActiveLead" class="text-cyan-300">+6.3ms</strong></span>
@@ -316,70 +313,69 @@
                 </div>
             </section>
 
-            <!-- [카드 2] 20:00:00 실전 오픈 카운트다운 (초대형 .000 + 연습기 시점/선입력/예비음 100% 동기화) -->
-            <section class="flex-1 min-h-[300px] rounded-xl bg-cardBg border border-cardBorder p-3 sm:p-4 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 flex-wrap shrink-0">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#ff2e4c]"></span>
-                        <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight">
+            <!-- [카드 2] 20:00:00 실전 오픈 카운트다운 (shrink-0 + 충분한 높이 보장으로 숫자 가림 원천 차단!) -->
+            <section class="shrink-0 lg:flex-1 rounded-xl bg-cardBg border border-cardBorder p-2.5 sm:p-4 flex flex-col justify-between gap-2.5">
+                <!-- 상단 헤더 & 즉시 테스트 버튼 -->
+                <div class="flex items-center justify-between gap-1.5 flex-wrap shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#ff2e4c] shrink-0"></span>
+                        <h2 class="text-xs sm:text-base font-extrabold text-white tracking-tight">
                             20:00:00 실전 오픈 카운트다운
                         </h2>
-                        <div id="countdownStateBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#161d2e] border border-cardBorder font-mono text-[10.5px] font-bold text-slate-200 tabular-strict">
+                        <div id="countdownStateBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#161d2e] border border-cardBorder font-mono text-[10px] font-bold text-slate-200 tabular-strict">
                             목표 · 오늘 20:00:00.000 KST
                         </div>
                     </div>
 
                     <div class="flex items-center gap-1.5">
                         <button id="testCueBeepBtn" type="button"
-                            class="px-2.5 py-1 rounded-lg bg-[#ff1a1a] hover:bg-[#e60000] text-white text-[11px] font-extrabold shadow-sm whitespace-nowrap btn-press">
+                            class="px-2 py-1 rounded-lg bg-[#ff1a1a] hover:bg-[#e60000] text-white text-[10.5px] sm:text-[11px] font-extrabold shadow-sm whitespace-nowrap btn-press">
                             🔊 <span class="sync-red-sec-label">0.164</span>s 비프 테스트
                         </button>
                         <button id="test10sBtn" type="button"
-                            class="px-2.5 py-1 rounded-lg bg-[#182032] hover:bg-[#222d45] border border-slate-600/80 text-slate-100 text-[11px] font-bold whitespace-nowrap btn-press">
+                            class="px-2 py-1 rounded-lg bg-[#182032] hover:bg-[#222d45] border border-slate-600/80 text-slate-100 text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap btn-press">
                             ⚡ 10초 테스트
                         </button>
                     </div>
                 </div>
 
-                <!-- 초대형 밀리초 카운트다운 디스플레이 -->
-                <div class="flex-1 min-h-0 flex flex-col items-center justify-center my-1">
-                    <div id="heroActionBanner" class="mb-2 px-3 py-1 rounded-md bg-[#141a28] border border-cardBorder font-mono text-[11px] font-bold text-slate-300 tabular-strict text-center">
-                        3·2·1초 예비음(띡·띡·띡) 후 <span class="text-[#ff4d4d] font-extrabold">00:00:00.<span id="bannerRedMsTxt">164</span></span> 빨간색 + 최대 비프음(삐!)에 1번폰 즉시 터치!
+                <!-- 초대형 밀리초 카운트다운 디스플레이 (shrink-0 고정으로 어떤 작은 화면에서도 절대 안 찌그러짐!) -->
+                <div class="shrink-0 py-2 sm:py-3 px-2 rounded-xl bg-[#0a0d15] border border-[#171f30] flex flex-col items-center justify-center">
+                    <div id="heroActionBanner" class="mb-2 px-2.5 py-1 rounded-md bg-[#141a28] border border-cardBorder font-mono text-[10.5px] sm:text-[11px] font-bold text-slate-300 tabular-strict text-center leading-snug">
+                        3·2·1초 예비음(띡·띡·띡) 후 <span class="text-[#ff4d4d] font-extrabold">00:00:00.<span id="bannerRedMsTxt">164</span></span> 빨간색 + 비프음(삐!)에 즉시 터치!
                     </div>
 
-                    <div class="flex items-baseline justify-center font-mono tabular-strict leading-none">
+                    <div class="py-1 flex items-baseline justify-center font-mono tabular-strict leading-none">
                         <span id="countdownHms" class="cd-hms cd-hms-normal">00:00:00</span>
                         <span id="countdownMs" class="cd-ms ms-pure-white">.000</span>
                     </div>
 
-                    <div class="mt-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10.5px] font-mono text-slate-400">
+                    <div class="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[10px] font-mono text-slate-400">
                         <span><strong class="text-white">.999 ~ .<span id="guideWhiteEndMs">165</span></strong> 순수 흰색</span>
                         <span class="text-slate-600">→</span>
-                        <span><strong class="text-[#ff1a1a]">.<span id="guideRedStartMs">164</span> ~ .000</strong> 빨간색 + 🔊 최대 비프음 (연습기와 1:1 일치)</span>
+                        <span><strong class="text-[#ff1a1a]">.<span id="guideRedStartMs">164</span> ~ .000</strong> 빨간색 + 🔊 최대 비프음</span>
                     </div>
                 </div>
 
-                <!-- 하단 사운드 & 쿠플 앱 영점 미세조정 슬라이더 & 4종 선입력 보정 컨트롤 덱 -->
+                <!-- 하단 컨트롤 덱: 쿠플 앱 영점 슬라이더 + 비프/부스트 + 4종 선입력 -->
                 <div class="shrink-0 flex flex-col gap-1.5">
-                    <!-- [신규] 🎛️ 쿠플 앱 영점 미세조정 슬라이더 (-300ms ~ +300ms) & 정초 플래시 대조기 -->
+                    <!-- 🎛️ 쿠플 앱 영점 미세조정 슬라이더 (-300ms ~ +300ms) -->
                     <div class="p-2 rounded-lg bg-[#090c13] border border-cardBorder space-y-1.5">
                         <div class="flex items-center justify-between gap-1.5 flex-wrap">
                             <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="text-[10.5px] sm:text-[11px] font-extrabold text-slate-200 whitespace-nowrap">🎛️ 쿠플 앱 영점 미세조정</span>
+                                <span class="text-[10.5px] font-extrabold text-slate-200 whitespace-nowrap">🎛️ 쿠플 앱 영점 미세조정</span>
                                 <span id="lblManualOffsetBadge" class="px-1.5 py-0.5 rounded bg-[#151d2e] border border-slate-700 font-mono text-[10px] font-extrabold text-slate-300 tabular-strict whitespace-nowrap">
                                     0ms (표준 정각)
                                 </span>
                             </div>
-                            <!-- 초 넘김 박자 대조용 '👁️ 정초 플래시' 미니 토글 -->
                             <button id="btnToggleSecFlash" type="button"
-                                class="px-2 py-0.5 rounded-md bg-[#131b2b] hover:bg-[#1b263d] border border-slate-700 text-[10px] font-extrabold text-slate-300 flex items-center gap-1.5 btn-press shrink-0">
-                                <span id="secFlashIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span>
+                                class="px-2 py-0.5 rounded-md bg-[#131b2b] hover:bg-[#1b263d] border border-slate-700 text-[10px] font-extrabold text-slate-300 flex items-center gap-1 btn-press shrink-0">
+                                <span id="secFlashIndicatorDot" class="w-2 h-2 rounded-full bg-slate-600 inline-block"></span>
                                 <span>👁️ 정초 플래시 <strong id="lblSecFlashState" class="text-slate-400">OFF</strong></span>
                             </button>
                         </div>
 
-                        <!-- 슬라이더 바 (-300ms ~ +300ms) -->
-                        <div class="px-0.5 pt-0.5">
+                        <div class="px-0.5">
                             <input
                                 id="inpAppOffsetSlider"
                                 type="range"
@@ -390,27 +386,26 @@
                                 aria-label="쿠플 앱 영점 미세조정 슬라이더 (-300ms ~ +300ms)"
                                 class="app-offset-slider"
                             />
-                            <div class="flex items-center justify-between text-[9.5px] font-bold text-slate-400 mt-0.5 tabular-strict">
-                                <span class="text-sky-300/90">◀ 비프 당김 (-300ms · 앱 먼저 열림)</span>
+                            <div class="flex items-center justify-between text-[9px] sm:text-[9.5px] font-bold text-slate-400 mt-0.5 tabular-strict">
+                                <span class="text-sky-300/90">◀ 비프 당김 (-300ms · 선오픈)</span>
                                 <span class="text-slate-500 font-mono">0ms</span>
-                                <span class="text-rose-300/90">비프 늦춤 (+300ms · 얼리 방지) ▶</span>
+                                <span class="text-rose-300/90">비프 늦춤 (+300ms · 얼리방지) ▶</span>
                             </div>
                         </div>
 
-                        <!-- 1ms / 5ms / 20ms 원터치 미세조정 버튼 행 -->
-                        <div class="grid grid-cols-7 gap-1 pt-0.5">
-                            <button type="button" data-mo-delta="-20" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-sky-300 tabular-strict btn-press">-20ms</button>
-                            <button type="button" data-mo-delta="-5" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-sky-200 tabular-strict btn-press">-5ms</button>
-                            <button type="button" data-mo-delta="-1" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-slate-200 tabular-strict btn-press">-1ms</button>
-                            <button type="button" id="btnResetAppOffset" class="py-1 rounded bg-[#1b2436] hover:bg-[#25314a] border border-slate-600/80 text-[9.5px] font-black text-white btn-press truncate">0ms 초기화</button>
-                            <button type="button" data-mo-delta="1" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-slate-200 tabular-strict btn-press">+1ms</button>
-                            <button type="button" data-mo-delta="5" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-rose-200 tabular-strict btn-press">+5ms</button>
-                            <button type="button" data-mo-delta="20" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-rose-300 tabular-strict btn-press">+20ms</button>
+                        <div class="grid grid-cols-7 gap-1">
+                            <button type="button" data-mo-delta="-20" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[9.5px] font-extrabold text-sky-300 tabular-strict btn-press">-20</button>
+                            <button type="button" data-mo-delta="-5" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[9.5px] font-extrabold text-sky-200 tabular-strict btn-press">-5</button>
+                            <button type="button" data-mo-delta="-1" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[9.5px] font-extrabold text-slate-200 tabular-strict btn-press">-1</button>
+                            <button type="button" id="btnResetAppOffset" class="py-1 rounded bg-[#1b2436] hover:bg-[#25314a] border border-slate-600/80 text-[9.5px] font-black text-white btn-press">0ms</button>
+                            <button type="button" data-mo-delta="1" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[9.5px] font-extrabold text-slate-200 tabular-strict btn-press">+1</button>
+                            <button type="button" data-mo-delta="5" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[9.5px] font-extrabold text-rose-200 tabular-strict btn-press">+5</button>
+                            <button type="button" data-mo-delta="20" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[9.5px] font-extrabold text-rose-300 tabular-strict btn-press">+20</button>
                         </div>
                     </div>
 
+                    <!-- 비프 모드 & 음량 부스트 -->
                     <div class="grid grid-cols-1 xl:grid-cols-[1.65fr_1fr] gap-1.5">
-                        <!-- 비프 모드 3종 -->
                         <div class="grid grid-cols-3 gap-1 bg-[#090c13] border border-cardBorder rounded-lg p-1">
                             <button type="button" data-beepmode="liveCue"
                                 class="beep-mode-btn py-1 px-1.5 rounded-md text-[10.5px] font-extrabold text-center bg-[#2b1219] border border-[#ff2e4c]/70 text-white truncate">
@@ -426,7 +421,6 @@
                             </button>
                         </div>
 
-                        <!-- 음량 부스트 2종 -->
                         <div class="grid grid-cols-2 gap-1 bg-[#090c13] border border-cardBorder rounded-lg p-1">
                             <button type="button" data-volboost="1.0"
                                 class="vol-boost-btn py-1 px-2 rounded-md text-[10.5px] font-bold text-center text-slate-400 hover:text-slate-200 border border-transparent truncate">
@@ -439,7 +433,7 @@
                         </div>
                     </div>
 
-                    <!-- 4종 공통 선입력 보정 모드 (모바일 기본 +6.3ms 안전 권장 기본값) -->
+                    <!-- 4종 공통 선입력 보정 모드 -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                         <button type="button" data-comp="lockedPhone1"
                             class="comp-pill-btn py-1.5 px-2 rounded-lg border text-[10.5px] font-bold text-center truncate">
@@ -459,11 +453,11 @@
                         </button>
                     </div>
 
-                    <div class="rounded-lg bg-[#090c13] border border-cardBorder px-2.5 py-1 flex items-center justify-between gap-2 font-mono text-[10.5px] tabular-strict">
-                        <span id="compSummaryLabel" class="text-cyan-300 font-bold truncate">
-                            비프 발화: 19:59:59.830 (시점 164ms + 선입력 +6.3ms) → 1번폰 터치 시 20:00:00.000 정각 도달
+                    <div class="rounded-lg bg-[#090c13] border border-cardBorder px-2.5 py-1.5 flex items-center justify-between gap-2 font-mono text-[10px] tabular-strict">
+                        <span id="compSummaryLabel" class="text-cyan-300 font-bold leading-snug">
+                            비프 발화: 19:59:59.830 (시점 164ms + 선입력 +6.3ms)
                         </span>
-                        <span class="text-slate-500 text-[10px] hidden sm:inline shrink-0">iOS 슬립방지 ON</span>
+                        <span class="text-slate-500 text-[9.5px] hidden sm:inline shrink-0">iOS 슬립방지 ON</span>
                     </div>
                 </div>
             </section>
@@ -481,7 +475,6 @@
                     <h2 class="text-xs sm:text-sm font-black text-white truncate">20:00 정각 광클 연습</h2>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <!-- 예비음(띡·띡·띡) ON/OFF 토글 버튼 (기본 ON) -->
                     <button id="btnTogglePracPreTick" type="button" class="px-1.5 py-1 rounded-lg bg-[#181E2C] border border-[#2A3349] text-[10px] font-bold text-gray-200 btn-press whitespace-nowrap">
                         🎵 예비음 <span id="lblPracPreTickState" class="text-cyan-300 font-black">ON</span>
                     </button>
@@ -499,8 +492,6 @@
 
             <!-- 연습기 스크롤 본문 -->
             <div class="flex-1 px-3 py-2 flex flex-col justify-between gap-2 overflow-y-auto thin-scroll">
-
-                <!-- 시계 모드 & 카운트다운 초 & 선입력/비프 시점 통합 세팅 -->
                 <div class="shrink-0 space-y-1.5">
                     <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#11151F] border border-[#222A3D] text-[11px] font-extrabold">
                         <button id="btnModeSim20" type="button" class="py-1 rounded-lg transition bg-[#00A7F6] text-white">
@@ -517,7 +508,6 @@
                         <button data-cd="5" type="button" class="cd-btn py-1 rounded-lg text-[11px] font-extrabold transition text-gray-400">59:55 (5초)</button>
                     </div>
 
-                    <!-- 연습기 내 4종 선입력 동기화 스위치 -->
                     <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#11151F] border border-[#222A3D]">
                         <button type="button" data-comp="lockedPhone1" class="comp-pill-btn-prac py-1 px-1 rounded-lg text-[9.5px] font-bold text-center truncate">
                             🔒 1번고정
@@ -533,7 +523,6 @@
                         </button>
                     </div>
 
-                    <!-- 적색 글씨 + 비프음 전환 밀리초 미세 조절 바 -->
                     <div class="p-2 rounded-xl bg-[#11151F] border border-[#222A3D] space-y-1.5">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10.5px] font-extrabold text-gray-200 whitespace-nowrap shrink-0">
@@ -584,7 +573,7 @@
                     </div>
                 </div>
 
-                <!-- 연습 시뮬레이션 시계 카드 (실전 동일 띡·띡·띡·삐! 리듬 가이드 배지 포함) -->
+                <!-- 연습 시뮬레이션 시계 카드 -->
                 <section class="shrink-0 p-3 rounded-2xl bg-[#121723] border border-[#242E44] space-y-2 shadow-lg">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1.5">
@@ -599,9 +588,8 @@
                             <span id="pracClockMain" class="text-[24px] sm:text-[26px] opacity-90">19:59:57</span><span id="pracClockMs" class="text-[42px] sm:text-[48px] tracking-tight">.000</span>
                         </div>
 
-                        <!-- 실전 100% 동일 리듬 시각 가이드 및 실시간 박자 하이라이트 -->
                         <div id="pracRhythmGuideBar" class="mt-1.5 px-2.5 py-1 rounded-lg bg-[#0B0E14] border border-[#1E273B] inline-flex items-center justify-center gap-1.5 text-[10px] font-extrabold text-slate-300 tabular-strict">
-                            <span class="text-cyan-300">🎵 실전 리듬 동일:</span>
+                            <span class="text-cyan-300">🎵 리듬:</span>
                             <span id="rhythmStep3" class="px-1.5 py-0.2 rounded bg-[#161e2e] text-slate-400">3초(띡)</span>
                             <span class="text-slate-600">·</span>
                             <span id="rhythmStep2" class="px-1.5 py-0.2 rounded bg-[#161e2e] text-slate-400">2초(띡)</span>
@@ -627,7 +615,7 @@
                     </div>
                 </section>
 
-                <!-- 직전 클릭 결과 & 스마트 역산 및 QR 전송 박스 -->
+                <!-- 직전 클릭 결과 & 스마트 역산 박스 -->
                 <section class="shrink-0 p-3 rounded-2xl bg-[#121723] border border-[#242E44] space-y-2">
                     <div class="text-center space-y-0.5">
                         <div id="lblLastTouch" class="text-xl sm:text-2xl font-black text-white tabular-strict tracking-tight">
@@ -668,7 +656,6 @@
                         </button>
                     </div>
 
-                    <!-- 반응속도 역산 자동추천 + [📲 이 세팅 QR전송] 직결 -->
                     <div class="pt-2 border-t border-[#1F273A] space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[10.5px] font-black text-cyan-300">📊 반응속도 역산 &amp; 2번폰 QR 동기화</span>
@@ -719,11 +706,10 @@
     </main>
 
     <!-- =========================================================================
-         [모달 1] 1번 폰 -> 2번 아이폰(Safari) QR / URL 링크 / 10자리 세팅코드 동기화 모달
+         [모달 1] 1번 폰 -> 2번 아이폰(Safari) QR / URL 링크 / 세팅코드 동기화 모달
          ========================================================================= -->
     <div id="qrSyncModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
         <div class="w-full max-w-[440px] max-h-[94dvh] overflow-y-auto thin-scroll rounded-2xl bg-[#0f131d] border border-indigo-500/40 shadow-2xl p-4 sm:p-5 space-y-3.5">
-            <!-- 헤더 -->
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <span class="inline-block px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-[10px] font-black">
@@ -733,7 +719,7 @@
                         📲 2번 아이폰으로 유선랜 세팅 전송
                     </h3>
                     <p class="text-[11px] text-slate-400 mt-0.5">
-                        아이폰 카메라로 스캔하면 2번폰의 느린 Wi-Fi 핑을 무시하고 1번폰 선입력 세팅으로 강제 고정됩니다.
+                        아이폰 카메라로 스캔하면 2번폰의 Wi-Fi 핑을 무시하고 1번폰 선입력 및 영점 세팅으로 강제 고정됩니다.
                     </p>
                 </div>
                 <button id="closeQrModalBtn" type="button" class="w-7 h-7 rounded-lg bg-[#182032] hover:bg-[#232f47] text-slate-300 text-sm font-black flex items-center justify-center btn-press">
@@ -741,7 +727,6 @@
                 </button>
             </div>
 
-            <!-- 현재 전송될 1번폰 핵심 세팅 요약 배지 4종 -->
             <div class="grid grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[#090c13] border border-cardBorder text-[11px] tabular-strict">
                 <div class="px-2 py-1.5 rounded-lg bg-[#121826]">
                     <div class="text-[9.5px] text-slate-400 font-semibold">적색 + 비프 시점</div>
@@ -761,30 +746,28 @@
                 </div>
             </div>
 
-            <!-- 호스팅 베이스 URL 입력 -->
             <div class="space-y-1">
                 <label for="inpBaseHostUrl" class="block text-[10.5px] font-extrabold text-slate-300">
-                    🌐 배포된 웹페이지 주소 (프리뷰 환경일 경우 실제 호스팅 URL 입력 시 QR 즉시 갱신)
+                    🌐 배포된 웹페이지 주소 (https://ezto123-bot.github.io/rstk/ 기본 연결됨)
                 </label>
                 <input
                     id="inpBaseHostUrl"
                     type="url"
-                    placeholder="https://ezto123-bot.github.io/coupang_ticketing_suite.html"
+                    placeholder="https://ezto123-bot.github.io/rstk/"
                     class="w-full px-2.5 py-1.5 rounded-lg bg-[#090c13] border border-[#28354f] text-[11px] font-mono text-sky-200 focus:border-indigo-400 focus:outline-none"
                 />
             </div>
-            <!-- 고선명 화이트 패딩 QR 캔버스 + 다중 CDN 폴백 이미지 -->
+
             <div class="flex flex-col items-center justify-center py-2">
                 <div class="p-3 rounded-2xl bg-white shadow-xl">
                     <canvas id="qrCanvas" width="196" height="196" class="block w-[186px] h-[186px]"></canvas>
                     <img id="qrFallbackImg" alt="2번폰 동기화 QR" class="hidden w-[186px] h-[186px]" />
                 </div>
                 <p id="qrUrlWarning" class="hidden text-[10px] text-amber-300 font-semibold mt-1.5 text-center">
-                    ⚠️ 현재 미리보기(임시 주소) 상태입니다. 위에 실제 배포 URL을 넣거나 아래 10자리 세팅코드를 사용하세요.
+                    ⚠️ 위에 배포된 GitHub Pages 주소를 확인하거나 아래 세팅코드를 사용하세요.
                 </p>
             </div>
 
-            <!-- 링크 복사 & iOS 공유 버튼 -->
             <div class="grid grid-cols-2 gap-2">
                 <button id="btnCopySyncUrl" type="button"
                     class="py-2 px-3 rounded-xl bg-[#182235] hover:bg-[#202d47] border border-sky-500/40 text-sky-200 text-xs font-extrabold btn-press">
@@ -796,10 +779,9 @@
                 </button>
             </div>
 
-            <!-- 오프라인/로컬 파일용 10자리 퀵 세팅코드 전송 & 수신 -->
             <div class="pt-3 border-t border-cardBorder space-y-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-[10.5px] font-extrabold text-slate-300">⚡ 빠른 세팅코드 (로컬 파일·오프라인 겸용)</span>
+                    <span class="text-[10.5px] font-extrabold text-slate-300">⚡ 빠른 세팅코드</span>
                     <div class="flex items-center gap-1.5">
                         <code id="lblQuickSyncCode" class="px-2 py-0.5 rounded bg-[#090c13] border border-indigo-400/50 font-mono text-xs font-black text-indigo-300 tabular-strict">
                             164-6.3-0-A15
@@ -814,7 +796,7 @@
                     <input
                         id="inpApplyQuickCode"
                         type="text"
-                        placeholder="2번폰 세팅코드 입력 (예: 164-6.3-+40-A15)"
+                        placeholder="2번폰 세팅코드 입력 (예: 164-6.3--141-A15)"
                         class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#090c13] border border-[#28354f] text-[11px] font-mono text-white focus:border-emerald-400 focus:outline-none"
                     />
                     <button id="btnApplyQuickCode" type="button"
@@ -843,7 +825,6 @@
                 </p>
             </div>
 
-            <!-- 아이폰 필수 하드웨어 체크리스트 3항목 -->
             <div class="p-3 rounded-xl bg-[#080b12] border border-cardBorder space-y-2 text-xs">
                 <div class="font-extrabold text-amber-300 text-[11px]">⚠️ 아이폰 실전 필수 체크리스트 (3초 확인)</div>
                 <div class="flex items-start gap-2 text-slate-200">
@@ -867,8 +848,8 @@
         </div>
     </div>
 
-    <!-- 비간섭 토스트 알림 및 클립보드 복사용 숨김 텍스트영역 -->
-    <div id="statusNotice" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none hidden px-3.5 py-1.5 rounded-lg bg-[#161c2a] border border-slate-600 text-slate-100 text-xs font-semibold shadow-lg whitespace-nowrap"></div>
+    <!-- 모바일 화면 좌우 잘림 없는 반응형 토스트 알림 -->
+    <div id="statusNotice" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none hidden w-max max-w-[92vw] px-3.5 py-2 rounded-lg bg-[#161c2a]/95 border border-slate-600 text-slate-100 text-xs font-semibold shadow-lg text-center whitespace-normal leading-snug"></div>
     <textarea id="clipboardFallbackArea" class="fixed -top-96 -left-96 opacity-0 pointer-events-none" readonly></textarea>
 
     <script>
@@ -886,21 +867,18 @@
         const DEFAULT_MOBILE_RTT_MS = 12.6;
         const DEFAULT_MOBILE_LEAD_MS = 6.3;
 
-        // 기존 저장 키(cp_integrated_suite_v2 / cp_qr_twophone_suite_v5 / cp_click_practice_logs_v1) 완벽 하위호환
         const STORAGE_KEY_PRIMARY = 'cp_integrated_suite_v2';
         const STORAGE_KEY_LEGACY_QR = 'cp_qr_twophone_suite_v5';
         const STORAGE_KEY_LEGACY_V4 = 'cp_qr_twophone_suite_v4';
         const STORAGE_KEY_LEGACY_V1 = 'cp_click_practice_logs_v1';
         const STORAGE_KEY_HOST_URL = 'cp_qr_custom_host_url_v1';
 
-        // Web Audio 하드웨어 선행 스케줄링 윈도우 (55ms 선행 예약 ~ -250ms 캐치업)
         const AUDIO_LOOKAHEAD_MS = 55;
         const AUDIO_CATCHUP_MS = -250;
 
         const $ = (sel) => document.querySelector(sel);
         const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-        // 120fps Zero-Jank DOM 텍스트/클래스 캐시 헬퍼
         const domTextCache = new WeakMap();
         const domClassCache = new WeakMap();
         function setTextCached(el, str) {
@@ -936,7 +914,7 @@
         }
 
         let cachedDateEpochMinute = -1;
-        let cachedDateString = '2026.12.10 (목) KST';
+        let cachedDateString = '2026.12.11 (금) KST';
 
         function decomposeKst(utcMs) {
             const safeUtc = Number.isFinite(utcMs) ? utcMs : getMonotonicUtcMs();
@@ -952,7 +930,7 @@
             if (epochMinute !== cachedDateEpochMinute) {
                 cachedDateEpochMinute = epochMinute;
                 const d = new Date(kstEpoch);
-                cachedDateString = `${d.getUTCFullYear()}.${pad2(d.getUTCMonth() + 1)}.${pad2(d.getUTCDate())} (${WEEKDAYS_KO[d.getUTCDay()] || '목'}) KST`;
+                cachedDateString = `${d.getUTCFullYear()}.${pad2(d.getUTCMonth() + 1)}.${pad2(d.getUTCDate())} (${WEEKDAYS_KO[d.getUTCDay()] || '금'}) KST`;
             }
 
             return {
@@ -1016,7 +994,6 @@
                 const rawV4 = localStorage.getItem(STORAGE_KEY_LEGACY_V4);
                 const rawV1 = localStorage.getItem(STORAGE_KEY_LEGACY_V1);
 
-                // 가장 최근 저장본을 병합하여 기존 0.164s 세팅과 연습 로그 완벽 보존
                 const candidates = [rawV1, rawV4, rawQr, rawPrimary]
                     .filter(Boolean)
                     .map((s) => { try { return JSON.parse(s); } catch (_) { return null; } })
@@ -1036,7 +1013,6 @@
                         merged.savedPingMs = p.savedPingMs;
                     }
                     if (p.savedCompMode) {
-                        // 과거 부풀려진 measured 자동저장값으로 인한 얼리 불발 방지: 명시적 lockedPhone1/zero가 아니면 안전한 mobile(+6.3ms) 우선
                         const norm = normalizeCompMode(p.savedCompMode);
                         merged.savedCompMode = norm === 'measured' ? 'mobile' : norm;
                     }
@@ -1066,7 +1042,6 @@
         const state = {
             viewMode: window.innerWidth >= 1024 ? 'split' : 'clock',
 
-            // 순차 최소-RTT 표준시 & 현재 기기 RTT 측정값
             clockOffsetMs: 0,
             clockUncertaintyMs: 0,
             hasSyncedNtp: false,
@@ -1077,21 +1052,18 @@
             measuredLeadMs: DEFAULT_MOBILE_LEAD_MS,
             hasMeasuredRtt: false,
 
-            // 1번폰에서 전달받아 고정된 유선랜 RTT & 편도 선입력(leadMs)
             lockedRttMs: initialSaved.savedLockedRttMs,
             lockedLeadMs: initialSaved.savedLockedLeadMs,
 
-            // [공통 1:1 공유] 'lockedPhone1' | 'mobile' (기본 +6.3ms) | 'measured' | 'zero'
             compMode: initialSaved.savedCompMode,
             redThresholdMs: initialSaved.savedRedMs,
-            manualAppOffsetMs: initialSaved.savedManualAppOffsetMs, // 쿠플 앱 영점 미세조정 (-300ms ~ +300ms)
-            secFlashEnabled: initialSaved.savedSecFlashEnabled,     // 정초(.000) 시각 플래시 대조기
+            manualAppOffsetMs: initialSaved.savedManualAppOffsetMs,
+            secFlashEnabled: initialSaved.savedSecFlashEnabled,
             beepStyle: initialSaved.savedBeepStyle,
             volumeBoost: initialSaved.savedVolBoost,
             pingMs: initialSaved.savedPingMs,
             manualPingEdited: false,
 
-            // 실전 시계 상태 & 독립 스케줄링 추적 객체 (Skip/중복 0%)
             liveBeepMode: 'liveCue',
             audioUnlocked: false,
             wakeLockSentinel: null,
@@ -1109,7 +1081,6 @@
             isLockedWindow: false,
             nextSyncCountdownSec: 30,
 
-            // 광클 연습기 상태 & 독립 스케줄링 플래그
             pracPhase: 'idle',
             pracCdSec: 3,
             pracPreTickEnabled: initialSaved.savedPracPreTick,
@@ -1129,7 +1100,6 @@
             logs: initialSaved.logs,
             recommendedRedMs: null,
 
-            // 렌더링 캐시
             isMsRedCached: false,
             isHmsRedCached: false,
             lastHeroBannerKey: '',
@@ -1213,12 +1183,9 @@
             return Math.max(0.5, baseRtt / 2);
         }
 
-        // [CRITICAL QR FIX] 1번폰에서 현재 선택 중인 활성 선입력(getActiveLeadMs())을 정확히 그대로 2번폰에 전송!
         function getExportActiveRttAndLead() {
             const activeLead = Number(getActiveLeadMs().toFixed(1));
-            const activeRtt = activeLead > 0
-                ? Number((activeLead * 2).toFixed(1))
-                : 0.0;
+            const activeRtt = activeLead > 0 ? Number((activeLead * 2).toFixed(1)) : 0.0;
             return { rtt: activeRtt, lead: activeLead };
         }
 
@@ -1242,10 +1209,10 @@
             if (!badge) return;
             if (isLocked) {
                 setTextCached(badge, '🔆 화면유지 ON');
-                setClassCached(badge, 'hidden md:flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-950/60 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 shrink-0');
+                setClassCached(badge, 'hidden xl:flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-950/60 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 shrink-0');
             } else {
                 setTextCached(badge, '🌙 화면유지 대기');
-                setClassCached(badge, 'hidden md:flex items-center gap-1 px-2 py-1 rounded-md bg-cardBg border border-cardBorder text-[10px] font-bold text-slate-400 shrink-0');
+                setClassCached(badge, 'hidden xl:flex items-center gap-1 px-2 py-1 rounded-md bg-cardBg border border-cardBorder text-[10px] font-bold text-slate-400 shrink-0');
             }
         }
 
@@ -1312,7 +1279,6 @@
                 }
             }
 
-            // iOS Safari DAC 슬립 방지 12초 주기 및 T-5s 사전 예열 초미세 무음 버퍼
             function playInaudibleKeepAlivePulse() {
                 if (!audioCtx || audioCtx.state !== 'running') return;
                 try {
@@ -1329,7 +1295,6 @@
                 } catch (_) {}
             }
 
-            // [0.1ms 정밀도 하드웨어 선행 스케줄러] 메인 액션 비프음 ('삐!' / '띡띡!')
             function scheduleCueBeep(delaySec = 0) {
                 if (!ensureChain() || !audioCtx || !masterCompressor) return;
                 try {
@@ -1381,7 +1346,6 @@
                 } catch (_) {}
             }
 
-            // [0.1ms 정밀도 하드웨어 선행 스케줄러] 3·2·1초 전 880Hz 70ms 리듬 예비음 ('띡')
             function schedulePreTick(delaySec = 0) {
                 if (!ensureChain() || !audioCtx || !masterCompressor) return;
                 try {
@@ -1438,7 +1402,6 @@
             };
         })();
 
-        // iOS 제어센터/알림 확인 후 터치 시 언제든 AudioContext & WakeLock 즉시 자동 복구
         function autoReacquireAudioAndWakeLock() {
             SoundEngine.unlock();
             if (!state.wakeLockSentinel) {
@@ -1448,7 +1411,6 @@
         window.addEventListener('pointerdown', autoReacquireAudioAndWakeLock, { passive: true });
         window.addEventListener('keydown', autoReacquireAudioAndWakeLock, { passive: true });
 
-        // 12초 주기 DAC 슬립 방지 펄스
         setInterval(() => {
             if (state.audioUnlocked) SoundEngine.keepAlivePulse();
         }, 12000);
@@ -1488,218 +1450,181 @@
 
         /**
          * ============================================================================
-         * 4. 투폰 QR코드 / URL 파라미터(?sync=1&red=...&lead=...&mode=...&style=...&boost=...) / 다중 CDN 폴백
+         * 4. 투폰 QR코드 / URL 파라미터(?sync=1&red=...&lead=...&mo=...) / 세팅코드 동기화
          * ============================================================================
          */
         let qrInstance = null;
+        const DEPLOYED_GITHUB_PAGES_URL = 'https://ezto123-bot.github.io/rstk/';
 
         function getDefaultHostBaseUrl() {
-            const savedUrl = localStorage.getItem(STORAGE_KEY_HOST_URL);
-            if (savedUrl && /^https?:\/\//i.test(savedUrl)) {
-                return savedUrl;
-            }
             const proto = window.location.protocol;
-            if (proto === 'http:' || proto === 'https:') {
+            if ((proto === 'http:' || proto === 'https:') && window.location.hostname.includes('github.io')) {
                 return window.location.origin + window.location.pathname;
             }
-            return 'https://ezto123-bot.github.io/coupang_ticketing_suite.html';
+            const savedUrl = localStorage.getItem(STORAGE_KEY_HOST_URL);
+            if (savedUrl && /^https?:\/\//i.test(savedUrl) && !savedUrl.includes('coupang_ticketing_suite.html')) {
+                return savedUrl;
+            }
+            return DEPLOYED_GITHUB_PAGES_URL;
         }
 
         function buildQuickSyncCode() {
             const { lead } = getExportActiveRttAndLead();
-            const styleChar = state.beepStyle === 'double' ? 'D' : 'A';
+            const moSign = state.manualAppOffsetMs > 0 ? `+${state.manualAppOffsetMs}` : `${state.manualAppOffsetMs}`;
+            const stChar = state.beepStyle === 'double' ? 'D' : 'A';
             const volCode = state.volumeBoost >= 1.4 ? '15' : '10';
-            const mo = Math.round(state.manualAppOffsetMs || 0);
-            const moStr = mo > 0 ? `+${mo}` : `${mo}`;
-            return `${state.redThresholdMs}-${lead.toFixed(1)}-${moStr}-${styleChar}${volCode}`;
+            return `${state.redThresholdMs}-${lead.toFixed(1)}-${moSign}-${stChar}${volCode}`;
         }
 
-        function parseAndApplyQuickCode(rawCode) {
-            if (typeof rawCode !== 'string') return false;
-            const clean = rawCode.trim().toUpperCase();
-            // 신규 포맷 (예: 164-6.3-+40-A15 / 164-6.3-0-A15) 및 구형 포맷 (164-6.3-A15) 모두 지원
-            const m = clean.match(/^(\d{2,3})-(\d{1,2}(?:\.\d)?)(?:-([+-]?\d{1,3}))?-([AD])(10|15)$/);
-            if (!m) return false;
-
-            const redMs = Math.max(10, Math.min(990, parseInt(m[1], 10)));
-            const leadMs = Math.max(0, Math.min(99, parseFloat(m[2])));
-            const manualOffsetMs = m[3] !== undefined
-                ? Math.max(-300, Math.min(300, parseInt(m[3], 10) || 0))
-                : 0;
-            const style = m[4] === 'D' ? 'double' : 'alarm';
-            const vol = m[5] === '10' ? 1.0 : 1.5;
-
-            applyTransferredPhone1Config({
-                redMs,
-                rttMs: Number((leadMs * 2).toFixed(1)),
-                leadMs,
-                manualAppOffsetMs: manualOffsetMs,
-                beepStyle: style,
-                volumeBoost: vol,
-                compMode: 'lockedPhone1',
-                showOverlay: true
-            });
-            return true;
-        }
-
-        function buildSyncUrl(baseInputUrl) {
-            let base = (baseInputUrl || '').trim();
-            if (!base) base = getDefaultHostBaseUrl();
-            base = base.split('?')[0].split('#')[0];
-
+        function buildSyncUrl(baseUrlStr) {
+            const cleanBase = (baseUrlStr || DEPLOYED_GITHUB_PAGES_URL).trim().split('?')[0].split('#')[0];
             const { rtt, lead } = getExportActiveRttAndLead();
-            const mo = Math.round(state.manualAppOffsetMs || 0);
             const params = new URLSearchParams({
                 sync: '1',
                 red: String(state.redThresholdMs),
-                cue: String(state.redThresholdMs),
-                lead: lead.toFixed(1),
                 rtt: rtt.toFixed(1),
-                mo: String(mo),
-                mode: 'lockedPhone1',
+                lead: lead.toFixed(1),
+                mo: String(state.manualAppOffsetMs),
+                mode: lead === 0 ? 'zero' : 'lockedPhone1',
                 style: state.beepStyle,
-                boost: state.volumeBoost.toFixed(1),
-                vol: state.volumeBoost.toFixed(1),
-                view: 'clock'
+                boost: state.volumeBoost.toFixed(1)
             });
-            return `${base}?${params.toString()}`;
+            return `${cleanBase}?${params.toString()}`;
         }
 
-        function renderQrWithFallback(fullSyncUrl) {
-            const canvasEl = $('#qrCanvas');
-            const imgEl = $('#qrFallbackImg');
-
-            if (typeof QRious !== 'undefined' && canvasEl) {
-                try {
+        function renderQrWithFallback(urlText) {
+            const canvas = $('#qrCanvas');
+            const fallbackImg = $('#qrFallbackImg');
+            try {
+                if (typeof window.QRious === 'function') {
+                    canvas.classList.remove('hidden');
+                    fallbackImg.classList.add('hidden');
                     if (!qrInstance) {
                         qrInstance = new QRious({
-                            element: canvasEl,
+                            element: canvas,
                             size: 196,
                             level: 'M',
                             background: '#ffffff',
                             foreground: '#07090e',
-                            value: fullSyncUrl
+                            value: urlText
                         });
                     } else {
-                        qrInstance.value = fullSyncUrl;
+                        qrInstance.value = urlText;
                     }
-                    canvasEl.classList.remove('hidden');
-                    if (imgEl) imgEl.classList.add('hidden');
                     return;
-                } catch (_) {}
-            }
+                }
+            } catch (_) {}
 
-            // QRious CDN 차단 시 다중 이미지 QR 엔드포인트 폴백 (api.qrserver.com -> quickchart.io/qr)
-            if (imgEl) {
-                if (canvasEl) canvasEl.classList.add('hidden');
-                imgEl.classList.remove('hidden');
-                const encoded = encodeURIComponent(fullSyncUrl);
-                imgEl.onerror = () => {
-                    imgEl.onerror = null;
-                    imgEl.src = `https://quickchart.io/qr?size=196&margin=1&text=${encoded}`;
-                };
-                imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=196x196&data=${encoded}`;
-            }
+            canvas.classList.add('hidden');
+            fallbackImg.classList.remove('hidden');
+            const encoded = encodeURIComponent(urlText);
+            fallbackImg.onerror = () => {
+                fallbackImg.onerror = null;
+                fallbackImg.src = `https://quickchart.io/qr?size=196&margin=1&text=${encoded}`;
+            };
+            fallbackImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=196x196&data=${encoded}`;
         }
 
         function refreshQrModalContent() {
             const { rtt, lead } = getExportActiveRttAndLead();
-            const modeDesc = state.compMode === 'mobile'
-                ? '모바일기본'
-                : (state.compMode === 'zero' ? '순수정각' : (state.compMode === 'lockedPhone1' ? '1번고정' : '실측RTT/2'));
-            const mo = Math.round(state.manualAppOffsetMs || 0);
-            const moTxt = mo > 0 ? `+${mo}ms` : `${mo}ms`;
-            const volTxt = state.volumeBoost >= 1.4 ? '150% MAX' : '100%';
+            const moTxt = state.manualAppOffsetMs === 0
+                ? '영점 0ms'
+                : `영점 ${state.manualAppOffsetMs > 0 ? '+' : ''}${state.manualAppOffsetMs}ms`;
 
             $('#qrSummaryRed').textContent = `${(state.redThresholdMs / 1000).toFixed(3)}초`;
-            $('#qrSummaryLead').textContent = `+${lead.toFixed(1)}ms (${modeDesc} · RTT ${rtt.toFixed(1)}ms)`;
+            $('#qrSummaryLead').textContent = `RTT ${rtt.toFixed(1)}ms (+${lead.toFixed(1)}ms)`;
             $('#qrSummaryStyle').textContent = state.beepStyle === 'double' ? '더블타격(띡띡!)' : '강력알람(삐!)';
-            $('#qrSummaryVol').textContent = `앱영점 ${moTxt} · ${volTxt}`;
+            $('#qrSummaryVol').textContent = `${moTxt} · ${state.volumeBoost >= 1.4 ? '150% MAX' : '100%'}`;
             $('#lblQuickSyncCode').textContent = buildQuickSyncCode();
 
             const baseInput = $('#inpBaseHostUrl');
-            if (!baseInput.value) {
+            if (!baseInput.value || baseInput.value.includes('coupang_ticketing_suite.html')) {
                 baseInput.value = getDefaultHostBaseUrl();
             }
 
             const fullSyncUrl = buildSyncUrl(baseInput.value);
-            const isTempEnv = /^(blob:|file:|about:|data:)/i.test(window.location.href) &&
-                              baseInput.value.includes('ezto123-bot.github.io/coupang_ticketing_suite.html');
-            $('#qrUrlWarning').classList.toggle('hidden', !isTempEnv);
-
+            $('#qrUrlWarning').classList.add('hidden');
             renderQrWithFallback(fullSyncUrl);
             return fullSyncUrl;
         }
 
-        function openQrSyncModal() {
-            SoundEngine.tap();
-            refreshQrModalContent();
-            $('#qrSyncModal').classList.remove('hidden');
-        }
+        function applyQuickSyncCodeString(rawCode) {
+            if (!rawCode || typeof rawCode !== 'string') return false;
+            const trimmed = rawCode.trim().toUpperCase();
+            // 지원 포맷 1 (신규 영점 포함): 164-6.3--141-A15 또는 164-6.3-+40-D15
+            let m = trimmed.match(/^(\d{2,3})-(\d+(?:\.\d+)?)-([+-]?\d{1,3})-([AD])(10|15)$/);
+            let redVal, leadVal, moVal = 0, stCode, volCode;
 
-        function applyTransferredPhone1Config({ redMs, rttMs, leadMs, manualAppOffsetMs = 0, beepStyle, volumeBoost, compMode = 'lockedPhone1', showOverlay = true }) {
-            state.redThresholdMs = Math.max(10, Math.min(990, Math.round(redMs)));
-            state.lockedLeadMs = Math.max(0, Number(leadMs.toFixed(1)));
-            state.lockedRttMs = Math.max(0, Number((Number.isFinite(rttMs) ? rttMs : leadMs * 2).toFixed(1)));
-            state.manualAppOffsetMs = Math.max(-300, Math.min(300, Math.round(Number(manualAppOffsetMs) || 0)));
-            state.beepStyle = beepStyle === 'double' ? 'double' : 'alarm';
-            state.volumeBoost = volumeBoost === 1.0 ? 1.0 : 1.5;
-            state.compMode = normalizeCompMode(compMode);
-            if (state.compMode !== 'lockedPhone1') {
-                state.compMode = 'lockedPhone1';
+            if (m) {
+                redVal = parseInt(m[1], 10);
+                leadVal = parseFloat(m[2]);
+                moVal = parseInt(m[3], 10);
+                stCode = m[4];
+                volCode = m[5];
+            } else {
+                // 지원 포맷 2 (기존 호환): 164-6.3-A15
+                const mLegacy = trimmed.match(/^(\d{2,3})-(\d+(?:\.\d+)?)-([AD])(10|15)$/);
+                if (!mLegacy) return false;
+                redVal = parseInt(mLegacy[1], 10);
+                leadVal = parseFloat(mLegacy[2]);
+                stCode = mLegacy[3];
+                volCode = mLegacy[4];
             }
-            state.liveBeepMode = 'liveCue';
-            state.viewMode = 'clock';
-            cancelActivePracticeRound();
 
+            state.lockedLeadMs = Number.isFinite(leadVal) ? Math.max(0, Math.min(100, leadVal)) : DEFAULT_MOBILE_LEAD_MS;
+            state.lockedRttMs = state.lockedLeadMs * 2;
+            state.compMode = state.lockedLeadMs === 0 ? 'zero' : 'lockedPhone1';
+            state.beepStyle = stCode === 'D' ? 'double' : 'alarm';
+            state.volumeBoost = volCode === '10' ? 1.0 : 1.5;
+            setManualAppOffsetMs(moVal, false);
+            setSharedRedThresholdMs(redVal, false);
             persistSuiteData();
-            applyViewLayout();
-            setSharedRedThresholdMs(state.redThresholdMs, false);
-            refreshAllControlButtons();
-
-            if (showOverlay) {
-                const boostTxt = state.volumeBoost >= 1.4 ? '150% MAX' : '100%';
-                const styleTxt = state.beepStyle === 'double' ? '더블타격' : '강력알람';
-                const mo = state.manualAppOffsetMs;
-                const moTxt = mo === 0 ? '앱영점 0ms' : `앱영점 ${mo > 0 ? '+' + mo : mo}ms`;
-                $('#p2ModalSummaryText').textContent =
-                    `비프 ${(state.redThresholdMs / 1000).toFixed(3)}초 · 🔒 +${getActiveLeadMs().toFixed(1)}ms · ${moTxt} · ${styleTxt} (${boostTxt})`;
-                $('#qrSyncModal').classList.add('hidden');
-                $('#phone2ReceivedModal').classList.remove('hidden');
-            }
+            return true;
         }
 
-        function checkIncomingQrUrlParams() {
+        function checkIncomingUrlSyncParams() {
             try {
                 const params = new URLSearchParams(window.location.search);
-                const hasSyncFlag = params.get('sync') === '1' || params.has('red') || params.has('cue') || params.has('mo');
-                if (!hasSyncFlag) return false;
+                if (params.get('sync') !== '1') return false;
 
-                const rawCue = params.get('red') || params.get('cue') || '164';
-                const redMs = parseInt(rawCue, 10);
-                const leadMs = parseFloat(params.get('lead') || String(DEFAULT_MOBILE_LEAD_MS));
-                const rttMs = parseFloat(params.get('rtt') || String(leadMs * 2));
-                const manualOffsetMs = parseInt(params.get('mo') || '0', 10);
-                const style = params.get('style') === 'double' ? 'double' : 'alarm';
-                const rawBoost = params.get('boost') || params.get('vol') || '1.5';
-                const vol = parseFloat(rawBoost) === 1.0 ? 1.0 : 1.5;
+                const red = parseInt(params.get('red') || '', 10);
+                const lead = parseFloat(params.get('lead') || '');
+                const rtt = parseFloat(params.get('rtt') || '');
+                const mo = parseInt(params.get('mo') || '0', 10);
+                const mode = params.get('mode');
+                const style = params.get('style');
+                const boost = parseFloat(params.get('boost') || '');
 
-                if (window.history && window.history.replaceState) {
-                    const cleanUrl = window.location.origin + window.location.pathname;
-                    window.history.replaceState({}, document.title, cleanUrl);
+                if (Number.isFinite(red) && red >= 10 && red <= 990) {
+                    state.redThresholdMs = red;
+                }
+                if (Number.isFinite(lead) && lead >= 0 && lead <= 100) {
+                    state.lockedLeadMs = lead;
+                    state.lockedRttMs = Number.isFinite(rtt) ? rtt : lead * 2;
+                } else if (Number.isFinite(rtt) && rtt >= 0 && rtt <= 200) {
+                    state.lockedRttMs = rtt;
+                    state.lockedLeadMs = rtt / 2;
+                }
+                if (Number.isFinite(mo) && mo >= -300 && mo <= 300) {
+                    state.manualAppOffsetMs = mo;
                 }
 
-                // 2번폰이 QR/링크로 열었을 때 무조건 lockedPhone1(+전송된 leadMs) 및 앱 영점(mo)으로 강제 잠금
-                applyTransferredPhone1Config({
-                    redMs: Number.isFinite(redMs) ? redMs : 164,
-                    rttMs: Number.isFinite(rttMs) ? rttMs : DEFAULT_MOBILE_RTT_MS,
-                    leadMs: Number.isFinite(leadMs) ? leadMs : DEFAULT_MOBILE_LEAD_MS,
-                    manualAppOffsetMs: Number.isFinite(manualOffsetMs) ? manualOffsetMs : 0,
-                    beepStyle: style,
-                    volumeBoost: vol,
-                    compMode: 'lockedPhone1',
-                    showOverlay: true
-                });
+                state.compMode = mode === 'zero' ? 'zero' : 'lockedPhone1';
+                if (style === 'double' || style === 'alarm') state.beepStyle = style;
+                if (boost === 1.0 || boost === 1.5) state.volumeBoost = boost;
+
+                state.viewMode = 'clock';
+                persistSuiteData();
+
+                const cleanUrl = window.location.origin + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+
+                const moSummary = state.manualAppOffsetMs !== 0
+                    ? ` · 앱영점 ${state.manualAppOffsetMs > 0 ? '+' : ''}${state.manualAppOffsetMs}ms`
+                    : '';
+                $('#p2ModalSummaryText').textContent =
+                    `비프 ${(state.redThresholdMs / 1000).toFixed(3)}초 · 1번폰 선입력 +${state.lockedLeadMs.toFixed(1)}ms 고정${moSummary} · ${state.volumeBoost >= 1.4 ? '150% MAX' : '100%'}`;
+                $('#phone2ReceivedModal').classList.remove('hidden');
                 return true;
             } catch (_) {
                 return false;
@@ -1708,7 +1633,7 @@
 
         /**
          * ============================================================================
-         * 5. UI 동기화 컨트롤러
+         * 5. 뷰 레이아웃, 영점 슬라이더, 공유 세팅 컨트롤러
          * ============================================================================
          */
         function applyViewLayout() {
@@ -1720,13 +1645,12 @@
                 state.viewMode = 'clock';
             }
 
-            // 실전 시계 단독 탭 전환 시 진행 중이던 연습 라운드를 즉시 종료하여 실전 오디오 간섭 차단
-            if (state.viewMode === 'clock') {
+            if (state.viewMode === 'clock' && state.pracPhase === 'counting') {
                 cancelActivePracticeRound();
             }
 
             if (state.viewMode === 'split') {
-                ws.className = 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1.32fr_1fr] gap-2.5 sm:gap-3 p-2 sm:p-3 overflow-hidden';
+                ws.className = 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1.32fr_1fr] gap-2 sm:gap-3 p-2 sm:p-3 overflow-hidden';
                 left.classList.remove('hidden');
                 right.classList.remove('hidden');
             } else if (state.viewMode === 'clock') {
@@ -1747,6 +1671,33 @@
                     active ? 'bg-[#00A7F6] text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 }`;
             });
+        }
+
+        function setManualAppOffsetMs(newOffsetMs, showToast = false) {
+            const clamped = Math.max(-300, Math.min(300, Math.round(Number(newOffsetMs) || 0)));
+            state.manualAppOffsetMs = clamped;
+
+            const slider = $('#inpAppOffsetSlider');
+            if (slider && Number(slider.value) !== clamped) {
+                slider.value = String(clamped);
+            }
+
+            // 영점 변경 시 오디오 예약 플래그 리셋
+            state.liveAudioRound.targetKey = '';
+            state.lastHeroBannerKey = '';
+
+            persistSuiteData();
+            refreshAllControlButtons();
+
+            if (showToast) {
+                if (clamped === 0) {
+                    showNotice('🎛️ 쿠플 앱 영점이 0ms(표준 정각)로 초기화되었습니다.');
+                } else if (clamped > 0) {
+                    showNotice(`🎛️ 앱 영점 +${clamped}ms 늦춤 적용 (얼리 불발 방지)`);
+                } else {
+                    showNotice(`🎛️ 앱 영점 ${clamped}ms 당김 적용 (선오픈 대응)`);
+                }
+            }
         }
 
         function setSharedCompMode(newMode) {
@@ -1782,120 +1733,91 @@
             }
         }
 
-        function setManualAppOffsetMs(newOffsetMs, playTickFeedback = false) {
-            const clamped = Math.max(-300, Math.min(300, Math.round(Number(newOffsetMs) || 0)));
-            state.manualAppOffsetMs = clamped;
-
-            // 오프셋 변경 시 예약된 실전 사운드 플래그를 안전하게 재무장(이미 지나간 구간은 캐치업 윈도우가 방어)
-            state.liveAudioRound.targetKey = '';
-            state.lastHeroBannerKey = '';
-
-            persistSuiteData();
-            refreshAllControlButtons();
-            if (playTickFeedback) {
-                SoundEngine.tap();
-            }
-        }
-
-        function updateManualOffsetControlUI() {
-            const mo = Math.round(state.manualAppOffsetMs || 0);
-            const slider = $('#inpAppOffsetSlider');
-            if (slider && Number(slider.value) !== mo) {
-                slider.value = String(mo);
-            }
-
-            const badge = $('#lblManualOffsetBadge');
-            if (badge) {
-                if (mo === 0) {
-                    badge.textContent = '0ms (표준 정각)';
-                    badge.className = 'px-1.5 py-0.5 rounded bg-[#151d2e] border border-slate-700 font-mono text-[10px] font-extrabold text-slate-300 tabular-strict whitespace-nowrap';
-                } else if (mo > 0) {
-                    badge.textContent = `+${mo}ms 늦춤 (얼리방지)`;
-                    badge.className = 'px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-500/60 font-mono text-[10px] font-extrabold text-rose-300 tabular-strict whitespace-nowrap';
-                } else {
-                    badge.textContent = `${mo}ms 당김 (선오픈 대응)`;
-                    badge.className = 'px-1.5 py-0.5 rounded bg-sky-950/70 border border-sky-500/60 font-mono text-[10px] font-extrabold text-sky-300 tabular-strict whitespace-nowrap';
-                }
-            }
-
-            const flashStateLbl = $('#lblSecFlashState');
-            const flashBtn = $('#btnToggleSecFlash');
-            if (flashStateLbl && flashBtn) {
-                flashStateLbl.textContent = state.secFlashEnabled ? 'ON' : 'OFF';
-                flashStateLbl.className = state.secFlashEnabled ? 'text-emerald-300' : 'text-slate-400';
-                flashBtn.className = state.secFlashEnabled
-                    ? 'px-2 py-0.5 rounded-md bg-emerald-950/50 border border-emerald-500/60 text-[10px] font-extrabold text-emerald-100 flex items-center gap-1.5 btn-press shrink-0'
-                    : 'px-2 py-0.5 rounded-md bg-[#131b2b] hover:bg-[#1b263d] border border-slate-700 text-[10px] font-extrabold text-slate-300 flex items-center gap-1.5 btn-press shrink-0';
-                if (!state.secFlashEnabled) {
-                    setClassCached($('#secFlashIndicatorDot'), 'w-2.5 h-2.5 rounded-full bg-slate-600 inline-block');
-                }
-            }
-        }
-
         function refreshAllControlButtons() {
             const lead = getActiveLeadMs();
+            const appOff = state.manualAppOffsetMs;
             const cue = state.redThresholdMs;
-            const mo = Math.round(state.manualAppOffsetMs || 0);
-            const moSignedTxt = mo > 0 ? `+${mo}ms` : `${mo}ms`;
-            // 실제 순수 표준시 기준 비프 발화 시각 = 20:00:00.000 + 앱영점(mo) - 선입력(lead) - 비프시점(cue)
-            const pureBeepClock = formatHMSM(20 * 3600 * 1000 + mo - Math.round(lead + cue));
-            const pureZeroClock = formatHMSM(20 * 3600 * 1000 + mo - Math.round(lead));
 
-            updateManualOffsetControlUI();
+            // 실제 순수 표준시(KST) 기준 메인 비프 발화 시각 = 20:00:00.000 + appOff - lead - cue
+            const fireMsOfDay = 20 * 3600 * 1000 + appOff - Math.round(lead) - cue;
+            const fireTimeStr = formatHMSM(fireMsOfDay);
 
             $$('.locked-lead-label').forEach((el) => {
                 el.textContent = `+${state.lockedLeadMs.toFixed(1)}ms`;
             });
-            const isLocked1 = state.compMode === 'lockedPhone1';
-            $('#locked1OverrideNotice').classList.toggle('hidden', !isLocked1);
-            $('#phone1LockedTopChip').classList.toggle('hidden', !isLocked1);
-            $('#locked1NoticeLeadTxt').textContent = `+${state.lockedLeadMs.toFixed(1)}ms`;
-            $('#metricActiveLead').textContent = `+${lead.toFixed(1)}ms`;
+            setTextCached($('#metricActiveLead'), `+${lead.toFixed(1)}ms`);
 
-            const moSummarySuffix = mo !== 0 ? ` + 앱영점 ${moSignedTxt}` : '';
-
-            if (isLocked1) {
-                $('#compSummaryLabel').textContent = `비프 발화: ${pureBeepClock} (시점 ${cue}ms + 🔒1번폰 +${lead.toFixed(1)}ms${moSummarySuffix}) → 1번폰 터치!`;
-                $('#lblActiveLeadTag').textContent = `(🔒1번폰 +${lead.toFixed(1)}ms 고정)`;
-                $('#lblPracRemainCaption').textContent = `🔒 1번폰 고정 카운트다운 (+${lead.toFixed(1)}ms 적용)`;
-            } else if (lead > 0) {
-                $('#compSummaryLabel').textContent = `비프 발화: ${pureBeepClock} (시점 ${cue}ms + 선입력 +${lead.toFixed(1)}ms${moSummarySuffix}) · 0점 = ${pureZeroClock}`;
-                $('#lblActiveLeadTag').textContent = `(선입력 +${lead.toFixed(1)}ms 연동)`;
-                $('#lblPracRemainCaption').textContent = `실전 동일 선입력 보정 카운트다운 (+${lead.toFixed(1)}ms 적용)`;
-            } else {
-                $('#compSummaryLabel').textContent = `비프 발화: ${pureBeepClock} (시점 ${cue}ms + 선입력 0.0ms${moSummarySuffix})`;
-                $('#lblActiveLeadTag').textContent = `(선입력 0.0ms 순수정각)`;
-                $('#lblPracRemainCaption').textContent = `순수 서버정각 카운트다운 (선입력 0.0ms)`;
+            // 쿠플 앱 영점 배지 업데이트
+            const offBadge = $('#lblManualOffsetBadge');
+            if (offBadge) {
+                if (appOff === 0) {
+                    setTextCached(offBadge, '0ms (표준 정각)');
+                    setClassCached(offBadge, 'px-1.5 py-0.5 rounded bg-[#151d2e] border border-slate-700 font-mono text-[10px] font-extrabold text-slate-300 tabular-strict whitespace-nowrap');
+                } else if (appOff > 0) {
+                    setTextCached(offBadge, `+${appOff}ms 늦춤 (얼리 방지)`);
+                    setClassCached(offBadge, 'px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-500/60 font-mono text-[10px] font-extrabold text-rose-300 tabular-strict whitespace-nowrap');
+                } else {
+                    setTextCached(offBadge, `${appOff}ms 당김 (선오픈 대응)`);
+                    setClassCached(offBadge, 'px-1.5 py-0.5 rounded bg-sky-950/70 border border-sky-500/60 font-mono text-[10px] font-extrabold text-sky-300 tabular-strict whitespace-nowrap');
+                }
             }
 
+            const flashLbl = $('#lblSecFlashState');
+            if (flashLbl) {
+                setTextCached(flashLbl, state.secFlashEnabled ? 'ON' : 'OFF');
+                setClassCached(flashLbl, state.secFlashEnabled ? 'text-emerald-300' : 'text-slate-400');
+                if (!state.secFlashEnabled) {
+                    setClassCached($('#secFlashIndicatorDot'), 'w-2 h-2 rounded-full bg-slate-600 inline-block');
+                }
+            }
+
+            const isLocked1 = state.compMode === 'lockedPhone1';
+            $('#phone1LockedTopChip').classList.toggle('hidden', !isLocked1);
+            $('#locked1OverrideNotice').classList.toggle('hidden', !isLocked1);
+            setTextCached($('#locked1NoticeLeadTxt'), `+${state.lockedLeadMs.toFixed(1)}ms`);
+
+            const offSuffix = appOff !== 0 ? ` · 앱영점 ${appOff > 0 ? '+' : ''}${appOff}ms` : '';
+            if (isLocked1) {
+                setTextCached($('#compSummaryLabel'), `🔒 1번폰 고정 (+${lead.toFixed(1)}ms${offSuffix}) · 비프 발화 ${fireTimeStr}`);
+            } else if (state.compMode === 'mobile') {
+                setTextCached($('#compSummaryLabel'), `비프 발화: ${fireTimeStr} (시점 ${cue}ms + 선입력 +${lead.toFixed(1)}ms${offSuffix})`);
+            } else if (state.compMode === 'measured') {
+                setTextCached($('#compSummaryLabel'), `비프 발화: ${fireTimeStr} (시점 ${cue}ms + 실측 +${lead.toFixed(1)}ms${offSuffix})`);
+            } else {
+                setTextCached($('#compSummaryLabel'), `비프 발화: ${fireTimeStr} (시점 ${cue}ms · 선입력 0ms${offSuffix})`);
+            }
+
+            setTextCached($('#lblActiveLeadTag'), lead > 0 ? `(선입력 +${lead.toFixed(1)}ms 연동)` : '(선입력 0ms)');
+            setTextCached($('#lblPracRemainCaption'), lead > 0
+                ? `실전 동일 선입력 보정 카운트다운 (+${lead.toFixed(1)}ms 적용)`
+                : '순수 서버정각 카운트다운 (선입력 0ms)');
+
             $$('.comp-pill-btn').forEach((btn) => {
-                const m = normalizeCompMode(btn.getAttribute('data-comp'));
-                const active = m === state.compMode;
-                if (m === 'lockedPhone1' && active) {
-                    btn.className = 'comp-pill-btn py-1.5 px-2 rounded-lg border text-[10.5px] font-extrabold text-center bg-indigo-950/90 border-indigo-400 text-indigo-100 truncate';
-                } else if (active) {
-                    btn.className = 'comp-pill-btn py-1.5 px-2 rounded-lg border text-[10.5px] font-extrabold text-center bg-[#10263a] border-cyan-400/70 text-cyan-100 truncate';
+                const mode = btn.getAttribute('data-comp');
+                const active = mode === state.compMode;
+                if (mode === 'lockedPhone1') {
+                    btn.className = `comp-pill-btn py-1.5 px-2 rounded-lg border text-[10.5px] text-center truncate ${
+                        active ? 'font-extrabold bg-indigo-950/90 border-indigo-400 text-indigo-200 shadow-sm' : 'font-bold bg-[#090c13] border-cardBorder text-slate-400 hover:text-slate-200'
+                    }`;
                 } else {
-                    btn.className = 'comp-pill-btn py-1.5 px-2 rounded-lg border text-[10.5px] font-bold text-center bg-[#090c13] border-cardBorder text-slate-400 hover:text-slate-200 truncate';
+                    btn.className = `comp-pill-btn py-1.5 px-2 rounded-lg border text-[10.5px] text-center truncate ${
+                        active ? 'font-extrabold bg-[#132338] border-cyan-400/70 text-cyan-200 shadow-sm' : 'font-bold bg-[#090c13] border-cardBorder text-slate-400 hover:text-slate-200'
+                    }`;
                 }
             });
 
             $$('.comp-pill-btn-prac').forEach((btn) => {
-                const m = normalizeCompMode(btn.getAttribute('data-comp'));
-                const active = m === state.compMode;
+                const mode = btn.getAttribute('data-comp');
+                const active = mode === state.compMode;
                 btn.className = `comp-pill-btn-prac py-1 px-1 rounded-lg text-[9.5px] text-center truncate transition ${
-                    active
-                        ? (m === 'lockedPhone1' ? 'font-extrabold bg-indigo-500/25 border border-indigo-400/70 text-indigo-200' : 'font-extrabold bg-cyan-500/20 border border-cyan-400/60 text-cyan-200')
-                        : 'font-bold text-gray-400 hover:text-gray-200 border border-transparent'
+                    active ? 'font-extrabold bg-[#162840] border border-cyan-400/60 text-cyan-200' : 'font-bold text-gray-400 hover:text-gray-200 border border-transparent'
                 }`;
             });
 
             $$('.beep-mode-btn').forEach((btn) => {
                 const active = btn.getAttribute('data-beepmode') === state.liveBeepMode;
                 btn.className = `beep-mode-btn py-1 px-1.5 rounded-md text-[10.5px] text-center truncate ${
-                    active
-                        ? 'font-extrabold bg-[#2b1219] border border-[#ff2e4c]/70 text-white'
-                        : 'font-bold text-slate-400 hover:text-slate-200 border border-transparent'
+                    active ? 'font-extrabold bg-[#2b1219] border border-[#ff2e4c]/70 text-white' : 'font-bold text-slate-400 hover:text-slate-200 border border-transparent'
                 }`;
             });
 
@@ -1903,19 +1825,17 @@
                 const v = parseFloat(btn.getAttribute('data-volboost'));
                 const active = Math.abs(v - state.volumeBoost) < 0.05;
                 btn.className = `vol-boost-btn py-1 px-2 rounded-md text-[10.5px] text-center truncate ${
-                    active
-                        ? 'font-extrabold bg-amber-500/20 border border-amber-400/70 text-amber-200'
-                        : 'font-bold text-slate-400 hover:text-slate-200 border border-transparent'
+                    active ? 'font-extrabold bg-amber-500/20 border border-amber-400/70 text-amber-200' : 'font-bold text-slate-400 hover:text-slate-200 border border-transparent'
                 }`;
             });
 
-            $('#lblPracPreTickState').textContent = state.pracPreTickEnabled ? 'ON' : 'OFF';
-            $('#lblPracPreTickState').className = state.pracPreTickEnabled ? 'text-cyan-300 font-black' : 'text-gray-500 font-bold';
-            $('#lblRedCueState').textContent = state.pracRedCueEnabled ? 'ON' : 'OFF';
-            $('#lblRedCueState').className = state.pracRedCueEnabled ? 'text-red-400 font-black' : 'text-gray-500 font-bold';
-            $('#lblSoundState').textContent = state.pracSoundEnabled ? 'ON' : 'OFF';
-            $('#lblSoundState').className = state.pracSoundEnabled ? 'text-emerald-400 font-black' : 'text-gray-500 font-bold';
-            $('#lblBeepStyle').textContent = state.beepStyle === 'double' ? '더블타격(띡띡!)' : '강력알람(삐!)';
+            setTextCached($('#lblPracPreTickState'), state.pracPreTickEnabled ? 'ON' : 'OFF');
+            setClassCached($('#lblPracPreTickState'), state.pracPreTickEnabled ? 'text-cyan-300 font-black' : 'text-gray-500 font-bold');
+            setTextCached($('#lblRedCueState'), state.pracRedCueEnabled ? 'ON' : 'OFF');
+            setClassCached($('#lblRedCueState'), state.pracRedCueEnabled ? 'text-red-400 font-black' : 'text-gray-500 font-bold');
+            setTextCached($('#lblSoundState'), state.pracSoundEnabled ? 'ON' : 'OFF');
+            setClassCached($('#lblSoundState'), state.pracSoundEnabled ? 'text-emerald-400 font-black' : 'text-gray-500 font-bold');
+            setTextCached($('#lblBeepStyle'), state.beepStyle === 'double' ? '더블타격(띡띡!)' : '강력알람(삐!)');
 
             $('#btnModeSim20').className = `py-1 rounded-lg transition ${state.pracClockMode === 'sim20' ? 'bg-[#00A7F6] text-white' : 'text-gray-400 hover:text-gray-200'}`;
             $('#btnModeRealtime').className = `py-1 rounded-lg transition ${state.pracClockMode === 'realtime' ? 'bg-[#00A7F6] text-white' : 'text-gray-400 hover:text-gray-200'}`;
@@ -1935,24 +1855,17 @@
             });
 
             updateHeaderAudioBadge();
-            updatePracticeActionBtn();
         }
 
         /**
          * ============================================================================
-         * 6. 광클 연습기 시작 & 하드웨어 선행 스케줄러 연동
+         * 6. 광클 연습기 라운드 실행 & 반응속도 역산 엔진
          * ============================================================================
          */
         function startPracticeRound() {
-            if (state.isLockedWindow && state.testTargetUtcMs === null) {
-                showNotice('🔒 T-90s 실전 클럭고정 구간입니다! 실전 20:00:00 카운트다운이 최우선 보호됩니다.');
-                return;
-            }
-
             SoundEngine.unlock();
             const nowPerf = performance.now();
             const nowUtc = getSyncedUtcMs();
-            const leadMs = getActiveLeadMs();
 
             state.pracAudioFlags = {
                 firedPre3: false,
@@ -1968,37 +1881,36 @@
                 const totalWait = state.pracCdSec * 1000 + alignMs;
                 state.pureOpenPerf = nowPerf + totalWait;
                 state.pureOpenUtcMs = nowUtc + totalWait;
-                $('#lblTargetGoal').textContent = `목표 ${decomposeKst(state.pureOpenUtcMs).fullStr}`;
+                setTextCached($('#lblTargetGoal'), `목표 ${decomposeKst(state.pureOpenUtcMs).fullStr}`);
 
-                if (alignMs > 120) {
+                if (state.pracSoundEnabled && !state.pracPreTickEnabled) {
                     SoundEngine.tap();
                 }
             } else {
-                // compLeft가 정확히 3.000s / 1.000s / 5.000s에서 시작되도록 leadMs 정렬
+                const leadMs = getActiveLeadMs();
                 state.pureOpenPerf = nowPerf + state.pracCdSec * 1000 + leadMs;
                 state.pureOpenUtcMs = 0;
-                $('#lblTargetGoal').textContent = '목표 20:00:00.000';
+                setTextCached($('#lblTargetGoal'), '목표 20:00:00.000');
 
-                if (state.pracCdSec === 3) {
-                    state.pracAudioFlags.firedPre3 = true;
-                    setPracticeRhythmHighlight(3);
-                    if (state.pracSoundEnabled && state.pracPreTickEnabled) {
-                        SoundEngine.schedulePreTick(0);
-                    }
-                } else if (state.pracCdSec === 1) {
-                    state.pracAudioFlags.firedPre3 = true;
-                    state.pracAudioFlags.firedPre2 = true;
-                    state.pracAudioFlags.firedPre1 = true;
-                    setPracticeRhythmHighlight(1);
-                    if (state.pracSoundEnabled && state.pracPreTickEnabled) {
-                        SoundEngine.schedulePreTick(0);
-                    }
-                } else {
-                    if (state.pracSoundEnabled && !state.pracPreTickEnabled) {
+                if (state.pracSoundEnabled && state.pracPreTickEnabled) {
+                    if (state.pracCdSec === 3) {
+                        state.pracAudioFlags.firedPre3 = true;
+                        SoundEngine.preTick();
+                        setPracticeRhythmHighlight(3);
+                    } else if (state.pracCdSec === 1) {
+                        state.pracAudioFlags.firedPre1 = true;
+                        SoundEngine.preTick();
+                        setPracticeRhythmHighlight(1);
+                    } else {
                         SoundEngine.tap();
                     }
+                } else if (state.pracSoundEnabled) {
+                    SoundEngine.tap();
                 }
             }
+
+            if (state.pracCdSec < 3) state.pracAudioFlags.firedPre3 = true;
+            if (state.pracCdSec < 2) state.pracAudioFlags.firedPre2 = true;
 
             state.frozenPureTouchMs = null;
             state.pracPhase = 'counting';
@@ -2015,57 +1927,56 @@
             }
 
             if (state.pracPhase === 'counting' || state.pracPhase === 'open') {
-                const leadMs = getActiveLeadMs();
-                const oneWayMs = Number(getActiveOneWayRttMs().toFixed(1));
+                const leadApplied = getActiveLeadMs();
+                const oneWayNetMs = getActiveOneWayRttMs();
+                const pureTouchDiffMs = nowPerf - state.pureOpenPerf;
+                const trueReactionFromBeepMs = Math.max(20, Math.round(pureTouchDiffMs + state.redThresholdMs + leadApplied));
 
-                const rawPureDiff = nowPerf - state.pureOpenPerf;
-                const pureTouchMs = Math.round(rawPureDiff);
-                const compTouchMs = Math.round(rawPureDiff + leadMs);
-                const serverArrivalMs = Math.round(rawPureDiff + oneWayMs);
-                const reactionMs = Math.max(1, Math.round(state.redThresholdMs + leadMs + rawPureDiff));
-
-                state.pracPhase = 'result';
-                state.frozenPureTouchMs = pureTouchMs;
                 setPracticeRhythmHighlight(0);
 
-                if (pureTouchMs < 0 || serverArrivalMs < 0) {
-                    const earlyAbs = Math.abs(Math.min(pureTouchMs, serverArrivalMs));
+                if (pureTouchDiffMs < 0) {
+                    const earlyRemainMs = Math.max(1, Math.round(-pureTouchDiffMs));
+                    state.pracPhase = 'result';
+                    state.frozenPureTouchMs = -earlyRemainMs;
                     state.logs.push({
                         id: Date.now() + Math.random(),
                         redMs: state.redThresholdMs,
-                        leadMs: Number(leadMs.toFixed(1)),
-                        pureTouchMs,
-                        compTouchMs,
-                        serverMs: serverArrivalMs,
-                        reactionMs,
+                        leadApplied: Number(leadApplied.toFixed(1)),
+                        reactionMs: trueReactionFromBeepMs,
+                        touchMs: -earlyRemainMs,
+                        serverMs: null,
                         early: true,
                         ts: Date.now()
                     });
                     persistSuiteData();
                     SoundEngine.early();
 
-                    $('#lblLastTouch').textContent = `오픈 ${earlyAbs}ms 전 얼리 불발!`;
-                    $('#lblLastTouch').className = 'text-xl sm:text-2xl font-black text-rose-400 tabular-strict tracking-tight';
-                    $('#lblServerArrival').textContent = `⚠️ 순수터치 ${pureTouchMs}ms (20:00:00.000 이전 터치로 쿠플 앱 버튼 미활성)`;
-                    $('#lblServerArrival').className = 'text-[11px] font-extrabold text-rose-300 tabular-strict';
-                    $('#lblLastGrade').textContent = `🚫 얼리 불발 (순수 반응속도 ${reactionMs}ms)`;
-                    $('#lblLastGrade').className = 'text-[11px] font-extrabold text-rose-400';
-                    $('#lblSeatPrediction').textContent = '예비음 리듬에 너무 빨리 예측샷을 쳤거나 시점이 높습니다. [추천 적용]을 눌러 보정하세요.';
+                    setTextCached($('#lblLastTouch'), `서버정각 ${earlyRemainMs}ms 전 얼리 불발!`);
+                    setClassCached($('#lblLastTouch'), 'text-xl sm:text-2xl font-black text-rose-400 tabular-strict tracking-tight');
+                    setTextCached($('#lblServerArrival'), `⚠️ 순수 반응속도 ${trueReactionFromBeepMs}ms · 쿠플 버튼 미활성으로 무시됨`);
+                    setClassCached($('#lblServerArrival'), 'text-[11px] font-extrabold text-rose-300');
+                    setTextCached($('#lblLastGrade'), '🚫 얼리 클릭 (오픈 전 터치)');
+                    setClassCached($('#lblLastGrade'), 'text-[11px] font-extrabold text-rose-400');
+                    setTextCached($('#lblSeatPrediction'), '아래 [추천 적용]을 누르면 선입력을 감안해 불발 없는 시점으로 자동 보정됩니다.');
 
                     renderPracticeStatsUI();
                     updatePracticeActionBtn();
                     return;
                 }
 
+                const pureTouchAfterOpenMs = Math.max(1, Math.round(pureTouchDiffMs));
+                const serverArrivalMs = Math.round(pureTouchAfterOpenMs + oneWayNetMs);
                 const arrivalClock = formatHMSM(20 * 3600 * 1000 + serverArrivalMs);
+
+                state.pracPhase = 'result';
+                state.frozenPureTouchMs = pureTouchAfterOpenMs;
                 state.logs.push({
                     id: Date.now() + Math.random(),
                     redMs: state.redThresholdMs,
-                    leadMs: Number(leadMs.toFixed(1)),
-                    pureTouchMs,
-                    compTouchMs,
+                    leadApplied: Number(leadApplied.toFixed(1)),
+                    reactionMs: trueReactionFromBeepMs,
+                    touchMs: pureTouchAfterOpenMs,
                     serverMs: serverArrivalMs,
-                    reactionMs,
                     early: false,
                     ts: Date.now()
                 });
@@ -2075,32 +1986,31 @@
                 let gradeText = '';
                 let gradeColor = '';
                 let seatText = '';
-
-                if (serverArrivalMs <= 55) {
-                    gradeText = `⚡ 유선랜 신의 손 (0~35번대 직행! · 반응 ${reactionMs}ms)`;
+                if (serverArrivalMs <= 65) {
+                    gradeText = '⚡ 신의 손 (대기열 0~50번대 최선두 직행!)';
                     gradeColor = 'text-amber-300';
-                    seatText = '올림픽홀 FLOOR F1·F2 / 1층 C2 1열 포도알 프리패스권!';
-                } else if (serverArrivalMs <= 115) {
-                    gradeText = `🔥 최상위 1% 광클러 (반응 ${reactionMs}ms)`;
+                    seatText = 'FLOOR F1·F2 / 1층 C2 1열 포도알 프리패스권!';
+                } else if (serverArrivalMs <= 125) {
+                    gradeText = '🔥 최상위 1% 광클러';
                     gradeColor = 'text-emerald-400';
                     seatText = 'FLOOR 구역 / 1층 중앙 명당 안정 진입권!';
-                } else if (serverArrivalMs <= 185) {
-                    gradeText = `👍 실전 명당 합격권 (반응 ${reactionMs}ms)`;
+                } else if (serverArrivalMs <= 195) {
+                    gradeText = '👍 실전 명당 합격권';
                     gradeColor = 'text-sky-300';
                     seatText = '1층 주요 구역 / 2층 1열 선택 가능 속도!';
                 } else {
-                    gradeText = `💪 조금 더 빠르게 반응해 보세요! (반응 ${reactionMs}ms)`;
+                    gradeText = '💪 조금 더 빠르게 반응해 보세요!';
                     gradeColor = 'text-purple-300';
-                    seatText = '띡·띡·띡 리듬을 타다가 비프음(삐!)에 망설임 없이 터치하세요.';
+                    seatText = '띡·띡·띡 리듬을 타다가 비프음(삐!)에 망설임 없이 즉시 터치하세요.';
                 }
 
-                $('#lblLastTouch').textContent = `서버 도달 +${serverArrivalMs}ms`;
-                $('#lblLastTouch').className = 'text-xl sm:text-2xl font-black text-emerald-300 tabular-strict tracking-tight';
-                $('#lblServerArrival').textContent = `📡 ${arrivalClock} (순수터치 +${pureTouchMs}ms + 편도 +${oneWayMs}ms)`;
-                $('#lblServerArrival').className = 'text-[11px] font-extrabold text-cyan-300 tabular-strict';
-                $('#lblLastGrade').textContent = gradeText;
-                $('#lblLastGrade').className = `text-[11px] font-extrabold ${gradeColor}`;
-                $('#lblSeatPrediction').textContent = seatText;
+                setTextCached($('#lblLastTouch'), `정각 +${pureTouchAfterOpenMs}ms 터치 (반응 ${trueReactionFromBeepMs}ms)`);
+                setClassCached($('#lblLastTouch'), 'text-xl sm:text-2xl font-black text-amber-300 tabular-strict tracking-tight');
+                setTextCached($('#lblServerArrival'), `📡 쿠플 서버 도달 ${arrivalClock} (편도 +${oneWayNetMs.toFixed(1)}ms 합산)`);
+                setClassCached($('#lblServerArrival'), 'text-[11px] font-extrabold text-cyan-300 tabular-strict');
+                setTextCached($('#lblLastGrade'), gradeText);
+                setClassCached($('#lblLastGrade'), `text-[11px] font-extrabold ${gradeColor}`);
+                setTextCached($('#lblSeatPrediction'), seatText);
 
                 renderPracticeStatsUI();
                 updatePracticeActionBtn();
@@ -2110,20 +2020,18 @@
         function updatePracticeActionBtn() {
             const btn = $('#btnMainAction');
             if (!btn) return;
-            const rhythmTag = state.pracPreTickEnabled
+            const rhythmHint = state.pracPreTickEnabled
                 ? (state.pracCdSec === 1 ? ' · 띡·삐!' : ' · 띡·띡·띡·삐!')
                 : '';
             const startClockLabel = state.pracClockMode === 'sim20'
-                ? `19:59:${pad2(60 - state.pracCdSec)}부터${rhythmTag}`
-                : `${state.pracCdSec}초 카운트${rhythmTag}`;
+                ? `19:59:${pad2(60 - state.pracCdSec)}부터${rhythmHint}`
+                : `${state.pracCdSec}초 카운트${rhythmHint}`;
 
             if (state.pracPhase === 'idle') {
                 setTextCached(btn, `🚀 광클 연습 시작 (${startClockLabel})`);
                 setClassCached(btn, 'w-full py-3.5 rounded-xl bg-[#00A7F6] hover:bg-[#0295DB] text-white text-sm sm:text-base font-black shadow-lg shadow-sky-500/20 btn-press transition');
             } else if (state.pracPhase === 'counting') {
-                setTextCached(btn, state.pracPreTickEnabled
-                    ? '⏳ 띡 · 띡 · 띡 리듬 대기... 비프음(삐!) 직후 터치!'
-                    : '⏳ 대기중... 빨간 글씨 + 비프음 직후 터치!');
+                setTextCached(btn, '⏳ 띡·띡·띡 리듬 대기중... 적색 비프음(삐!)에 즉시 터치!');
                 setClassCached(btn, 'w-full py-3.5 rounded-xl bg-[#1C2436] border-2 border-[#2F3D5C] text-gray-300 text-sm sm:text-base font-black btn-press transition');
             } else if (state.pracPhase === 'open') {
                 setTextCached(btn, '🔥 지금 즉시 터치! (티켓 예매하기)');
@@ -2136,23 +2044,23 @@
 
         function renderPracticeStatsUI() {
             const allLogs = state.logs || [];
-            const successLogs = allLogs.filter((l) => !l.early && typeof l.serverMs === 'number' && l.serverMs >= 0);
+            const successLogs = allLogs.filter((l) => !l.early && typeof l.serverMs === 'number');
             const earlyLogs = allLogs.filter((l) => l.early);
 
-            $('#lblEarlyCount').textContent = `${earlyLogs.length}회`;
-            $('#lblTotalSavedBadge').textContent = `총 ${allLogs.length}회 저장됨`;
+            setTextCached($('#lblEarlyCount'), `${earlyLogs.length}회`);
+            setTextCached($('#lblTotalSavedBadge'), `총 ${allLogs.length}회 저장됨`);
 
             if (successLogs.length === 0) {
-                $('#lblBestMs').textContent = '-';
-                $('#lblAvg5Ms').textContent = '-';
+                setTextCached($('#lblBestMs'), '-');
+                setTextCached($('#lblAvg5Ms'), '-');
                 $('#recentChipsBox').innerHTML = '<span class="text-[10.5px] font-semibold text-gray-500">아직 성공한 기록이 없습니다</span>';
             } else {
                 const best = Math.min(...successLogs.map((l) => l.serverMs));
                 const last5 = successLogs.slice(-5);
                 const avg5 = Math.round(last5.reduce((a, b) => a + b.serverMs, 0) / last5.length);
 
-                $('#lblBestMs').textContent = `+${best}ms`;
-                $('#lblAvg5Ms').textContent = `+${avg5}ms`;
+                setTextCached($('#lblBestMs'), `+${best}ms`);
+                setTextCached($('#lblAvg5Ms'), `+${avg5}ms`);
                 $('#recentChipsBox').innerHTML = successLogs
                     .slice(-5)
                     .reverse()
@@ -2192,10 +2100,10 @@
                                 <div class="flex items-center gap-1.5 tabular-strict">
                                     <span class="font-black text-[#FF4D4D]">${(redMs / 1000).toFixed(3)}초</span>
                                     <span class="text-gray-400">(${items.length}회)</span>
-                                    ${isCurrent ? '<span class="px-1 rounded bg-cyan-500/25 text-cyan-300 text-[9px] font-black">현재세팅</span>' : ''}
+                                    ${isCurrent ? '<span class="px-1 rounded bg-cyan-500/25 text-cyan-300 text-[9px] font-black">적용중</span>' : ''}
                                 </div>
                                 <div class="flex items-center gap-2 tabular-strict font-extrabold">
-                                    <span class="text-emerald-400">${avgSrv !== null ? `서버 +${avgSrv}ms` : '성공없음'}</span>
+                                    <span class="text-emerald-400">${avgSrv !== null ? `도달 +${avgSrv}ms` : '성공없음'}</span>
                                     <span class="${earlyCnt > 0 ? 'text-rose-400' : 'text-gray-500'}">불발 ${earlyCnt}</span>
                                 </div>
                             </button>
@@ -2214,44 +2122,42 @@
             const adviceTitle = $('#lblSmartAdviceTitle');
             const adviceDesc = $('#lblSmartAdviceDesc');
             const applyBtn = $('#btnApplyRecommended');
-            const activeLeadMs = getActiveLeadMs();
 
             if (curItems.length < 3) {
                 state.recommendedRedMs = null;
-                adviceTitle.textContent = `현재 ${(state.redThresholdMs / 1000).toFixed(3)}초 데이터 수집 중 (${curItems.length}/3회)`;
-                adviceDesc.textContent = `띡·띡·띡·삐! 리듬으로 3회 이상 연습 후 추천값을 적용하고 2번 아이폰에 QR 전송하세요.`;
+                setTextCached(adviceTitle, `현재 ${(state.redThresholdMs / 1000).toFixed(3)}초 데이터 수집 중 (${curItems.length}/3회)`);
+                setTextCached(adviceDesc, '띡·띡·띡·삐! 리듬으로 3회 이상 연습 후 추천값을 적용하고 2번폰에 QR 전송하세요.');
                 applyBtn.classList.add('hidden');
                 return;
             }
 
-            const reactionSamples = curItems.map((x) => {
-                if (typeof x.reactionMs === 'number') return x.reactionMs;
-                const lMs = typeof x.leadMs === 'number' ? x.leadMs : 0;
-                const pTouch = typeof x.pureTouchMs === 'number' ? x.pureTouchMs : (x.touchMs || 0);
-                return x.redMs + lMs + pTouch;
-            });
-
+            const activeLead = getActiveLeadMs();
+            const reactionSamples = curItems.map((x) =>
+                typeof x.reactionMs === 'number' ? x.reactionMs : (x.redMs + x.touchMs + (x.leadApplied || 0))
+            );
             const minReaction = Math.min(...reactionSamples);
             const avgReaction = Math.round(reactionSamples.reduce((a, b) => a + b, 0) / reactionSamples.length);
             const curEarlyCnt = curItems.filter((x) => x.early).length;
 
-            const safeIdealRedMs = Math.max(80, Math.min(350, minReaction - Math.round(activeLeadMs) - 8));
+            const safeIdealRedMs = Math.max(60, Math.min(350, Math.round(minReaction - activeLead - 10)));
             state.recommendedRedMs = safeIdealRedMs;
 
             if (curEarlyCnt > 0) {
-                adviceTitle.textContent = `⚠️ 얼리 불발 감지 → 추천 ${(safeIdealRedMs / 1000).toFixed(3)}초`;
-                adviceDesc.textContent = `최고 반응 ${minReaction}ms - 선입력 ${Math.round(activeLeadMs)}ms - 안전마진 8ms 역산! 순수터치 +8ms, 서버 +${Math.round(8 + getActiveOneWayRttMs())}ms 도달 세팅입니다.`;
+                setTextCached(adviceTitle, `⚠️ 불발 ${curEarlyCnt}회 감지 → 추천 ${(safeIdealRedMs / 1000).toFixed(3)}초`);
+                setTextCached(adviceDesc, `최고 반응 ${minReaction}ms에서 선입력(+${activeLead.toFixed(1)}ms) 차감 역산! 적용 후 QR 전송하세요.`);
+                setTextCached(applyBtn, `${(safeIdealRedMs / 1000).toFixed(3)}s 적용`);
                 applyBtn.classList.remove('hidden');
             } else {
                 const curOk = curItems.filter((x) => !x.early);
                 const avgSrv = Math.round(curOk.reduce((a, b) => a + b.serverMs, 0) / curOk.length);
-                if (avgSrv > 55 && safeIdealRedMs > state.redThresholdMs + 4) {
-                    adviceTitle.textContent = `⚡ 기록 단축 가능 → 추천 ${(safeIdealRedMs / 1000).toFixed(3)}초`;
-                    adviceDesc.textContent = `불발 0회 · 평균 도달 +${avgSrv}ms(반응 ${avgReaction}ms). 적용 후 2번폰으로 QR 전송하세요!`;
+                if (avgSrv > 55 && safeIdealRedMs > state.redThresholdMs + 3) {
+                    setTextCached(adviceTitle, `⚡ 단축 가능 → 추천 ${(safeIdealRedMs / 1000).toFixed(3)}초`);
+                    setTextCached(adviceDesc, `불발 0회 · 평균 도달 +${avgSrv}ms. 적용 후 2번폰에 QR 전송하면 +15~25ms대로 당겨집니다.`);
+                    setTextCached(applyBtn, `${(safeIdealRedMs / 1000).toFixed(3)}s 적용`);
                     applyBtn.classList.remove('hidden');
                 } else {
-                    adviceTitle.textContent = `✅ 황금 세팅 완료 (${(state.redThresholdMs / 1000).toFixed(3)}초) → 2번폰 QR 전송 준비됨!`;
-                    adviceDesc.textContent = `불발 0회 · 평균 서버도달 +${avgSrv}ms (반응 ${avgReaction}ms). 우측 [📲 이 세팅 QR전송]을 눌러 아이폰에 복제하세요.`;
+                    setTextCached(adviceTitle, `✅ 황금 세팅 완료 (${(state.redThresholdMs / 1000).toFixed(3)}초)!`);
+                    setTextCached(adviceDesc, `불발 0회 · 평균 도달 +${avgSrv}ms (반응 ${avgReaction}ms). 우측 [📲 이 세팅 QR전송]을 누르세요!`);
                     applyBtn.classList.add('hidden');
                 }
             }
@@ -2259,21 +2165,18 @@
 
         /**
          * ============================================================================
-         * 7. 하드웨어 오디오 선행 스케줄러 (rAF + 20ms 백업 타이머 이중 무결성 구동)
+         * 7. 샘플 정밀 하드웨어 오디오 스케줄러 + 120fps 통합 렌더링 루프
          * ============================================================================
          */
         function resolveTarget20hUtc(referenceUtcMs) {
-            const mo = Math.round(state.manualAppOffsetMs || 0);
-
             if (state.testTargetUtcMs !== null) {
-                const effectiveTestUtcMs = state.testTargetUtcMs + mo;
-                if (referenceUtcMs - effectiveTestUtcMs > 5000) {
+                if (referenceUtcMs - state.testTargetUtcMs > 5000) {
                     state.testTargetUtcMs = null;
                     setTextCached($('#test10sBtn'), '⚡ 10초 테스트');
                 } else {
                     return {
-                        targetUtcMs: effectiveTestUtcMs,
-                        targetKey: `TEST_${Math.round(effectiveTestUtcMs)}`,
+                        targetUtcMs: state.testTargetUtcMs,
+                        targetKey: `TEST_${Math.round(state.testTargetUtcMs)}`,
                         isTest: true,
                         isTomorrow: false
                     };
@@ -2282,117 +2185,119 @@
 
             const kstMs = referenceUtcMs + KST_OFFSET_MS;
             const kstMidnightMs = Math.floor(kstMs / DAY_MS) * DAY_MS;
-            let baseTargetUtcMs = (kstMidnightMs + 20 * 3600 * 1000) - KST_OFFSET_MS;
-            let effectiveTargetUtcMs = baseTargetUtcMs + mo;
+            let targetUtcMs = (kstMidnightMs + 20 * 3600 * 1000) - KST_OFFSET_MS;
             let isTomorrow = false;
 
-            if (referenceUtcMs - effectiveTargetUtcMs > 5000) {
-                baseTargetUtcMs += DAY_MS;
-                effectiveTargetUtcMs = baseTargetUtcMs + mo;
+            if (referenceUtcMs - targetUtcMs > 5000) {
+                targetUtcMs += DAY_MS;
                 isTomorrow = true;
             }
             return {
-                targetUtcMs: effectiveTargetUtcMs,
-                targetKey: `LIVE_${Math.round(effectiveTargetUtcMs)}`,
+                targetUtcMs,
+                targetKey: `LIVE_${Math.round(targetUtcMs)}`,
                 isTest: false,
                 isTomorrow
             };
         }
 
-        // [핵심] 프레임과 무관하게 <0.1ms 정밀도로 동작하는 독립 오디오 선행 스케줄링 체크
-        function evaluateAudioLookaheadSchedules(nowPerf, pureServerUtcMs) {
-            const cueMs = state.redThresholdMs;
-            const leadMs = getActiveLeadMs();
+        function processLiveCountdownAudio(remainMs, cueMs, targetKey) {
+            resetLiveAudioRoundIfChanged(targetKey);
+            if (state.liveBeepMode === 'mute') return;
+            if (!state.isLockedWindow && state.pracPhase === 'counting') return;
 
-            // 1) 실전 20:00:00 (또는 10초 테스트) 하드웨어 선행 스케줄링
-            const targetInfo = resolveTarget20hUtc(pureServerUtcMs + leadMs);
-            const remainMs = (targetInfo.targetUtcMs - pureServerUtcMs) - leadMs;
-            resetLiveAudioRoundIfChanged(targetInfo.targetKey);
             const round = state.liveAudioRound;
 
-            // T-90s 실전 보호 구간에서는 연습 상태가 무엇이든 실전 카운트다운 사운드가 무조건 최우선 발화됨!
-            const liveHasUnconditionalPriority = state.isLockedWindow && !targetInfo.isTest;
-            const canFireLiveAudio = state.liveBeepMode !== 'mute' &&
-                                     remainMs > AUDIO_CATCHUP_MS &&
-                                     (liveHasUnconditionalPriority || state.pracPhase !== 'counting');
+            if (!round.firedDacWake5s && remainMs <= 5200 && remainMs > 3200) {
+                round.firedDacWake5s = true;
+                SoundEngine.keepAlivePulse();
+            }
 
-            if (canFireLiveAudio) {
-                // T-5초 iOS 스피커 DAC 사전 웨이크업 무음 펄스 (3초 띡 첫 1ms 잘림 방지)
-                if (!round.firedDacWake5s && remainMs <= 5050 && remainMs > 4000) {
-                    round.firedDacWake5s = true;
-                    SoundEngine.keepAlivePulse();
-                }
+            const deltaPre3 = remainMs - 3000;
+            if (!round.firedPre3 && deltaPre3 <= AUDIO_LOOKAHEAD_MS && deltaPre3 >= AUDIO_CATCHUP_MS) {
+                round.firedPre3 = true;
+                SoundEngine.schedulePreTick(Math.max(0, deltaPre3) / 1000);
+            }
 
-                // 3초(3000ms), 2초(2000ms), 1초(1000ms) 예비음 선행 예약 (cdMsNum >= 930 버그 완전 제거!)
-                if (!round.firedPre3 && remainMs <= 3000 + AUDIO_LOOKAHEAD_MS && remainMs > 3000 + AUDIO_CATCHUP_MS) {
-                    round.firedPre3 = true;
-                    SoundEngine.schedulePreTick(Math.max(0, (remainMs - 3000) / 1000));
-                }
-                if (!round.firedPre2 && remainMs <= 2000 + AUDIO_LOOKAHEAD_MS && remainMs > 2000 + AUDIO_CATCHUP_MS) {
-                    round.firedPre2 = true;
-                    SoundEngine.schedulePreTick(Math.max(0, (remainMs - 2000) / 1000));
-                }
-                if (!round.firedPre1 && remainMs <= 1000 + AUDIO_LOOKAHEAD_MS && remainMs > 1000 + AUDIO_CATCHUP_MS) {
-                    round.firedPre1 = true;
-                    SoundEngine.schedulePreTick(Math.max(0, (remainMs - 1000) / 1000));
-                }
+            const deltaPre2 = remainMs - 2000;
+            if (!round.firedPre2 && deltaPre2 <= AUDIO_LOOKAHEAD_MS && deltaPre2 >= AUDIO_CATCHUP_MS) {
+                round.firedPre2 = true;
+                SoundEngine.schedulePreTick(Math.max(0, deltaPre2) / 1000);
+            }
 
-                // 메인 액션 비프음(cueMs) 샘플 단위 선행 예약
-                if (!round.firedMainCue && remainMs <= cueMs + AUDIO_LOOKAHEAD_MS && remainMs > cueMs + AUDIO_CATCHUP_MS) {
-                    round.firedMainCue = true;
-                    SoundEngine.scheduleCueBeep(Math.max(0, (remainMs - cueMs) / 1000));
-                }
+            const deltaPre1 = remainMs - 1000;
+            if (!round.firedPre1 && deltaPre1 <= AUDIO_LOOKAHEAD_MS && deltaPre1 >= AUDIO_CATCHUP_MS) {
+                round.firedPre1 = true;
+                SoundEngine.schedulePreTick(Math.max(0, deltaPre1) / 1000);
+            }
 
-                // 매초 리듬연습 모드 선행 예약
-                if (state.liveBeepMode === 'practiceEverySec' && remainMs > 1000) {
-                    const wholeSec = Math.floor(remainMs / 1000);
-                    const subMs = remainMs - wholeSec * 1000;
-                    if (wholeSec >= 1 &&
-                        round.lastPracticeWholeSec !== wholeSec &&
-                        subMs <= cueMs + AUDIO_LOOKAHEAD_MS &&
-                        subMs > cueMs + AUDIO_CATCHUP_MS) {
+            const deltaMain = remainMs - cueMs;
+            if (!round.firedMainCue && deltaMain <= AUDIO_LOOKAHEAD_MS && deltaMain >= -400) {
+                round.firedMainCue = true;
+                SoundEngine.scheduleCueBeep(Math.max(0, deltaMain) / 1000);
+            }
+
+            if (state.liveBeepMode === 'practiceEverySec' && remainMs > 1000) {
+                const wholeSec = Math.floor(remainMs / 1000);
+                if (wholeSec >= 1 && round.lastPracticeWholeSec !== wholeSec) {
+                    const targetRemainForSec = wholeSec * 1000 + cueMs;
+                    const deltaPrac = remainMs - targetRemainForSec;
+                    if (deltaPrac <= AUDIO_LOOKAHEAD_MS && deltaPrac >= -120) {
                         round.lastPracticeWholeSec = wholeSec;
-                        SoundEngine.scheduleCueBeep(Math.max(0, (subMs - cueMs) / 1000));
+                        SoundEngine.scheduleCueBeep(Math.max(0, deltaPrac) / 1000);
                     }
                 }
             }
-
-            // 2) 광클 연습기 하드웨어 선행 스케줄링
-            if (state.pracPhase === 'counting') {
-                const pureLeft = state.pureOpenPerf - nowPerf;
-                const compLeft = pureLeft - leadMs;
-                const pf = state.pracAudioFlags;
-
-                if (state.pracSoundEnabled && state.pracPreTickEnabled) {
-                    if (!pf.firedPre3 && compLeft <= 3000 + AUDIO_LOOKAHEAD_MS && compLeft > 3000 + AUDIO_CATCHUP_MS) {
-                        pf.firedPre3 = true;
-                        SoundEngine.schedulePreTick(Math.max(0, (compLeft - 3000) / 1000));
-                    }
-                    if (!pf.firedPre2 && compLeft <= 2000 + AUDIO_LOOKAHEAD_MS && compLeft > 2000 + AUDIO_CATCHUP_MS) {
-                        pf.firedPre2 = true;
-                        SoundEngine.schedulePreTick(Math.max(0, (compLeft - 2000) / 1000));
-                    }
-                    if (!pf.firedPre1 && compLeft <= 1000 + AUDIO_LOOKAHEAD_MS && compLeft > Math.max(cueMs + 45, 1000 + AUDIO_CATCHUP_MS)) {
-                        pf.firedPre1 = true;
-                        SoundEngine.schedulePreTick(Math.max(0, (compLeft - 1000) / 1000));
-                    }
-                }
-
-                if (!pf.firedMainCue && compLeft <= cueMs + AUDIO_LOOKAHEAD_MS && compLeft > AUDIO_CATCHUP_MS) {
-                    pf.firedMainCue = true;
-                    if (state.pracSoundEnabled) {
-                        SoundEngine.scheduleCueBeep(Math.max(0, (compLeft - cueMs) / 1000));
-                    }
-                }
-            }
-
-            return { targetInfo, remainMs };
         }
 
-        // rAF가 한 프레임 지연되더라도 비프음 누락 0%를 보장하는 20ms 백업 오디오 스케줄러
+        function processPracticeAudio(compLeftMs, cueMs) {
+            if (state.pracPhase !== 'counting') return;
+            const flags = state.pracAudioFlags;
+
+            if (state.pracSoundEnabled && state.pracPreTickEnabled) {
+                const d3 = compLeftMs - 3000;
+                if (!flags.firedPre3 && d3 <= AUDIO_LOOKAHEAD_MS && d3 >= AUDIO_CATCHUP_MS) {
+                    flags.firedPre3 = true;
+                    SoundEngine.schedulePreTick(Math.max(0, d3) / 1000);
+                }
+                const d2 = compLeftMs - 2000;
+                if (!flags.firedPre2 && d2 <= AUDIO_LOOKAHEAD_MS && d2 >= AUDIO_CATCHUP_MS) {
+                    flags.firedPre2 = true;
+                    SoundEngine.schedulePreTick(Math.max(0, d2) / 1000);
+                }
+                const d1 = compLeftMs - 1000;
+                if (!flags.firedPre1 && d1 <= AUDIO_LOOKAHEAD_MS && d1 >= AUDIO_CATCHUP_MS) {
+                    flags.firedPre1 = true;
+                    SoundEngine.schedulePreTick(Math.max(0, d1) / 1000);
+                }
+            }
+
+            const dMain = compLeftMs - cueMs;
+            if (!flags.firedMainCue && dMain <= AUDIO_LOOKAHEAD_MS && dMain >= -300) {
+                flags.firedMainCue = true;
+                if (state.pracSoundEnabled) {
+                    SoundEngine.scheduleCueBeep(Math.max(0, dMain) / 1000);
+                }
+            }
+        }
+
         setInterval(() => {
             try {
-                evaluateAudioLookaheadSchedules(performance.now(), getSyncedUtcMs());
+                const cueMs = state.redThresholdMs;
+                const leadMs = getActiveLeadMs();
+                const pureUtc = getSyncedUtcMs();
+                const compUtc = pureUtc + leadMs - state.manualAppOffsetMs;
+                const targetInfo = resolveTarget20hUtc(compUtc);
+                const remainMs = targetInfo.targetUtcMs - compUtc;
+
+                if (remainMs <= 5500 && remainMs >= -400) {
+                    processLiveCountdownAudio(remainMs, cueMs, targetInfo.targetKey);
+                }
+
+                if (state.pracPhase === 'counting') {
+                    const pureLeftMs = state.pureOpenPerf - performance.now();
+                    const compLeftMs = pureLeftMs - leadMs;
+                    processPracticeAudio(compLeftMs, cueMs);
+                }
             } catch (_) {}
         }, 20);
 
@@ -2414,7 +2319,6 @@
             try {
                 const nowPerf = performance.now();
 
-                // 1) FPS 계측 (120fps / 60fps 실시간 표시)
                 state.frameCount++;
                 if (nowPerf - state.lastFpsStamp >= 500) {
                     const fps = Math.min(240, Math.max(30, Math.round((state.frameCount * 1000) / (nowPerf - state.lastFpsStamp))));
@@ -2423,7 +2327,6 @@
                     setTextCached($('#liveFpsBadge'), `LIVE · ${fps}fps`);
                 }
 
-                // 2) 공식 서버시간 계산 (120fps DOM 캐싱 적용)
                 const pureServerUtcMs = getSyncedUtcMs();
                 const serverKst = decomposeKst(pureServerUtcMs);
 
@@ -2431,17 +2334,13 @@
                 setTextCached($('#coupangMs'), serverKst.msDot);
                 setTextCached($('#kstDateText'), serverKst.dateText);
 
-                // T-90s 실전 보호 잠금 감지 (19:58:30 ~ 20:00:05 KST)
                 const inLockRange = serverKst.msOfDay >= (19 * 3600 + 58 * 60 + 30) * 1000 &&
                                     serverKst.msOfDay <= (20 * 3600 + 5) * 1000;
                 if (inLockRange !== state.isLockedWindow) {
                     state.isLockedWindow = inLockRange;
                     const lockEl = $('#lockWindowBadge');
                     if (inLockRange) {
-                        // T-90s 진입 즉시 잔여 연습 라운드를 강제 종료해 실전 20:00:00 비프음 단독 보호
-                        if (state.testTargetUtcMs === null) {
-                            cancelActivePracticeRound();
-                        }
+                        cancelActivePracticeRound();
                         setTextCached(lockEl, '🔒 T-90s 클럭고정');
                         setClassCached(lockEl, 'hidden xl:flex items-center gap-1 px-2 py-1 rounded-md bg-amber-950/50 border border-amber-500/50 text-[10.5px] font-mono font-bold text-amber-300 shrink-0 tabular-strict');
                     } else {
@@ -2450,12 +2349,12 @@
                     }
                 }
 
-                // 3) 하드웨어 오디오 선행 스케줄러 실행 및 남은 시간 획득
                 const cueMs = state.redThresholdMs;
                 const leadMs = getActiveLeadMs();
-                const { targetInfo, remainMs } = evaluateAudioLookaheadSchedules(nowPerf, pureServerUtcMs);
+                const compensatedUtcMs = pureServerUtcMs + leadMs - state.manualAppOffsetMs;
+                const targetInfo = resolveTarget20hUtc(compensatedUtcMs);
+                const remainMs = targetInfo.targetUtcMs - compensatedUtcMs;
 
-                // 4) [좌측] 실전 20:00:00 카운트다운 렌더링
                 let cdHmsStr = '00:00:00';
                 let cdMsNum = 0;
 
@@ -2469,20 +2368,17 @@
                     cdHmsStr = `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
                 }
 
+                if (state.secFlashEnabled) {
+                    const flashDot = $('#secFlashIndicatorDot');
+                    const isTopOfSecond = remainMs > 0 && (cdMsNum >= 960 || cdMsNum <= 70);
+                    setClassCached(flashDot, isTopOfSecond
+                        ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] inline-block'
+                        : 'w-2 h-2 rounded-full bg-slate-700 inline-block');
+                }
+
                 const isManualPreviewRed = nowPerf < state.previewRedUntilPerf;
                 setTextCached($('#countdownHms'), cdHmsStr);
                 setTextCached($('#countdownMs'), isManualPreviewRed ? `.${pad3(cueMs)}` : `.${pad3(cdMsNum)}`);
-
-                // '👁️ 정초 플래시' 활성화 시 매 정초 전환 직후(.999 -> .900, 100ms 동안) 고휘도 에메랄드 인디케이터 점등
-                if (state.secFlashEnabled) {
-                    const isTopOfSecondFlash = remainMs > 0 ? (cdMsNum >= 890 || cdMsNum <= 25) : (Math.abs(remainMs % 1000) < 110);
-                    setClassCached(
-                        $('#secFlashIndicatorDot'),
-                        isTopOfSecondFlash
-                            ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] scale-125 inline-block'
-                            : 'w-2.5 h-2.5 rounded-full bg-slate-700 inline-block'
-                    );
-                }
 
                 const shouldMsBeRed = isManualPreviewRed ||
                     (remainMs > 0 && cdMsNum <= cueMs) ||
@@ -2507,43 +2403,44 @@
                     if (state.lastHeroBannerKey !== 'OPEN_NOW') {
                         state.lastHeroBannerKey = 'OPEN_NOW';
                         setTextCached(badgeEl, '20:00:00 OPEN!');
-                        bannerEl.innerHTML = '🔥 지금 즉시 1번폰 예매 버튼 클릭! (20:00:00 OPEN)';
-                        setClassCached(bannerEl, 'mb-2 px-4 py-1 rounded-md bg-emerald-950/90 border border-emerald-400 font-sans text-xs font-extrabold text-emerald-200 text-center');
+                        bannerEl.innerHTML = '🔥 지금 즉시 1번폰 예매 버튼 터치! (20:00:00 OPEN)';
+                        setClassCached(bannerEl, 'mb-2 px-3 py-1 rounded-md bg-emerald-950/90 border border-emerald-400 font-sans text-xs font-extrabold text-emerald-200 text-center leading-snug');
                     }
                 } else if (remainMs > 0 && remainMs <= cueMs) {
                     if (state.lastHeroBannerKey !== 'FINAL_CUE') {
                         state.lastHeroBannerKey = 'FINAL_CUE';
                         setTextCached(badgeEl, `${cueSecTxt}s CLICK!`);
                         bannerEl.innerHTML = `🔊 ${cueSecTxt} 도달 — 지금 바로 1번폰 예매 버튼 터치!`;
-                        setClassCached(bannerEl, 'mb-2 px-4 py-1 rounded-md bg-[#2d0c12] border border-[#ff1a1a] font-sans text-xs font-extrabold text-white text-center');
+                        setClassCached(bannerEl, 'mb-2 px-3 py-1 rounded-md bg-[#2d0c12] border border-[#ff1a1a] font-sans text-xs font-extrabold text-white text-center leading-snug');
                     }
                 } else if (targetInfo.isTest) {
-                    const tKey = `TEST_RUN_${cueMs}_${leadMs.toFixed(1)}`;
+                    const tKey = `TEST_RUN_${cueMs}`;
                     if (state.lastHeroBannerKey !== tKey) {
                         state.lastHeroBannerKey = tKey;
                         setTextCached(badgeEl, '10초 테스트 진행중');
-                        bannerEl.innerHTML = `⚡ 테스트중: 3·2·1초 예비음(띡·띡·띡) 후 <span class="text-[#ff4d4d] font-extrabold">00:00:00.${pad3(cueMs)}</span>(선입력 +${leadMs.toFixed(1)}ms) 비프 발사!`;
-                        setClassCached(bannerEl, 'mb-2 px-3 py-1 rounded-md bg-amber-950/50 border border-amber-500/50 font-mono text-[11px] font-bold text-amber-200 text-center');
+                        bannerEl.innerHTML = `⚡ 테스트 진행중: 띡·띡·띡 예비음 후 <span class="text-[#ff4d4d] font-extrabold">00:00:00.${pad3(cueMs)}</span>에 비프음이 울립니다`;
+                        setClassCached(bannerEl, 'mb-2 px-2.5 py-1 rounded-md bg-amber-950/50 border border-amber-500/50 font-mono text-[10.5px] sm:text-[11px] font-bold text-amber-200 text-center leading-snug');
                     }
                 } else {
-                    const key = `READY_${targetInfo.isTomorrow}_${cueMs}_${leadMs.toFixed(1)}`;
+                    const key = `READY_${targetInfo.isTomorrow}_${cueMs}`;
                     if (state.lastHeroBannerKey !== key) {
                         state.lastHeroBannerKey = key;
                         setTextCached(badgeEl, targetInfo.isTomorrow ? '목표 · 내일 20:00:00.000 KST' : '목표 · 오늘 20:00:00.000 KST');
-                        bannerEl.innerHTML = `3·2·1초 예비음(띡·띡·띡) 후 <span class="text-[#ff4d4d] font-extrabold">00:00:00.${pad3(cueMs)}</span> 빨간색 + 최대 비프음(삐!)에 1번폰 즉시 터치!`;
-                        setClassCached(bannerEl, 'mb-2 px-3 py-1 rounded-md bg-[#141a28] border border-cardBorder font-mono text-[11px] font-bold text-slate-300 text-center');
+                        bannerEl.innerHTML = `3·2·1초 예비음(띡·띡·띡) 후 <span class="text-[#ff4d4d] font-extrabold">00:00:00.${pad3(cueMs)}</span> 빨간색 + 비프음(삐!)에 즉시 터치!`;
+                        setClassCached(bannerEl, 'mb-2 px-2.5 py-1 rounded-md bg-[#141a28] border border-cardBorder font-mono text-[10.5px] sm:text-[11px] font-bold text-slate-300 text-center leading-snug');
                     }
                 }
 
-                // 5) [우측] 광클 연습기 시계 렌더링 (패널이 숨겨져 있지 않을 때만 DOM 갱신하여 2번 아이폰 120fps 부하 극소화)
-                if (state.viewMode !== 'clock') {
+                processLiveCountdownAudio(remainMs, cueMs, targetInfo.targetKey);
+
+                // [우측] 광클 연습기 렌더링
+                if (state.viewMode !== 'clock' || state.pracPhase !== 'idle') {
                     const pSrvEl = $('#pracServerClock');
                     const pRemEl = $('#pracRemainClock');
                     const pBadge = $('#pracPhaseBadge');
                     const pDot = $('#pracStatusDot');
 
                     if (state.pracPhase === 'idle') {
-                        setPracticeRhythmHighlight(0);
                         if (state.pracClockMode === 'sim20') {
                             setPracClockParts(formatHMSM(20 * 3600 * 1000 - state.pracCdSec * 1000));
                         } else {
@@ -2551,44 +2448,48 @@
                         }
                         setClassCached(pSrvEl, 'font-mono font-black text-white tracking-tight tabular-strict leading-none flex items-baseline justify-center');
 
-                        const idleCompMs = Math.max(0, Math.floor(state.pracCdSec * 1000 - leadMs));
-                        setPracRemainParts(`00:${pad2(Math.floor(idleCompMs / 1000))}`, `.${pad3(idleCompMs % 1000)}`, '');
+                        const idleCompMs = Math.max(0, state.pracCdSec * 1000 - leadMs);
+                        setPracRemainParts(`00:${pad2(Math.floor(idleCompMs / 1000))}`, `.${pad3(Math.floor(idleCompMs % 1000))}`, '');
                         setClassCached(pRemEl, 'font-mono font-black text-[#38BDF8] tabular-strict flex items-baseline');
                         setTextCached(pBadge, '대기 준비');
                         setClassCached(pBadge, 'px-2.5 py-1 rounded-xl bg-[#1A2233] border border-[#2B3752] text-[11px] font-black text-gray-300 shrink-0');
                         setClassCached(pDot, 'w-2 h-2 rounded-full bg-gray-500');
                     } else if (state.pracPhase === 'counting') {
-                        const pureLeft = state.pureOpenPerf - nowPerf;
-                        const compLeft = pureLeft - leadMs;
+                        const pureLeftMs = state.pureOpenPerf - nowPerf;
+                        const compLeftMs = pureLeftMs - leadMs;
 
-                        if (compLeft <= 0) {
-                            setPracticeRhythmHighlight(9);
+                        processPracticeAudio(compLeftMs, cueMs);
+
+                        if (pureLeftMs <= 0) {
                             state.pracPhase = 'open';
+                            setPracticeRhythmHighlight(0);
                             updatePracticeActionBtn();
                         } else {
                             if (state.pracClockMode === 'sim20') {
-                                setPracClockParts(formatHMSM(20 * 3600 * 1000 - pureLeft));
+                                setPracClockParts(formatHMSM(20 * 3600 * 1000 - pureLeftMs));
                             } else {
                                 setPracClockParts(serverKst.fullStr);
                             }
-                            const flooredComp = Math.floor(compLeft);
-                            setPracRemainParts(`00:${pad2(Math.floor(flooredComp / 1000))}`, `.${pad3(flooredComp % 1000)}`, '');
 
-                            if (compLeft <= cueMs) {
+                            const clampedComp = Math.max(0, compLeftMs);
+                            setPracRemainParts(`00:${pad2(Math.floor(clampedComp / 1000))}`, `.${pad3(Math.floor(clampedComp % 1000))}`, '');
+
+                            const isRedStage = compLeftMs <= cueMs;
+                            if (isRedStage) {
                                 setPracticeRhythmHighlight(9);
-                            } else if (compLeft <= 1020) {
-                                setPracticeRhythmHighlight(1);
-                            } else if (compLeft <= 2020) {
-                                setPracticeRhythmHighlight(2);
-                            } else if (compLeft <= 3020) {
-                                setPracticeRhythmHighlight(3);
+                            } else if (state.pracPreTickEnabled) {
+                                if (compLeftMs <= 1020 && compLeftMs > 760) setPracticeRhythmHighlight(1);
+                                else if (compLeftMs <= 2020 && compLeftMs > 1760) setPracticeRhythmHighlight(2);
+                                else if (compLeftMs <= 3020 && compLeftMs > 2760) setPracticeRhythmHighlight(3);
+                                else if (compLeftMs < 760 || (compLeftMs > 1020 && compLeftMs <= 1760) || (compLeftMs > 2020 && compLeftMs <= 2760)) {
+                                    setPracticeRhythmHighlight(0);
+                                }
                             }
 
-                            const isRedStage = compLeft <= cueMs && compLeft > 0;
                             const showRed = state.pracRedCueEnabled && isRedStage;
                             setClassCached(pSrvEl, `font-mono font-black tracking-tight tabular-strict leading-none flex items-baseline justify-center ${showRed ? 'text-[#FF3B3B]' : 'text-white'}`);
                             setClassCached(pRemEl, `font-mono font-black tabular-strict flex items-baseline ${showRed ? 'text-[#FF3B3B]' : 'text-[#38BDF8]'}`);
-                            setTextCached(pBadge, showRed ? '삐! 지금 터치!' : '띡·띡·띡 리듬');
+                            setTextCached(pBadge, showRed ? '지금 터치!' : '카운트다운');
                             setClassCached(pBadge, showRed
                                 ? 'px-2.5 py-1 rounded-xl bg-red-500/20 border border-red-500/50 text-[11px] font-black text-[#FF4D4D] shrink-0'
                                 : 'px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] font-black text-amber-300 shrink-0');
@@ -2597,14 +2498,14 @@
                     }
 
                     if (state.pracPhase === 'open') {
-                        const pureAfter = nowPerf - state.pureOpenPerf;
+                        const afterPure = Math.max(0, nowPerf - state.pureOpenPerf);
                         if (state.pracClockMode === 'sim20') {
-                            setPracClockParts(formatHMSM(20 * 3600 * 1000 + pureAfter));
+                            setPracClockParts(formatHMSM(20 * 3600 * 1000 + afterPure));
                         } else {
                             setPracClockParts(serverKst.fullStr);
                         }
                         setClassCached(pSrvEl, 'font-mono font-black text-emerald-400 tracking-tight tabular-strict leading-none flex items-baseline justify-center');
-                        setPracRemainParts('00:00', '.000', 'NOW OPEN!');
+                        setPracRemainParts('00:00', '.000', 'OPEN!');
                         setClassCached(pRemEl, 'font-mono font-black text-emerald-400 tabular-strict flex items-baseline');
                         setTextCached(pBadge, 'NOW OPEN');
                         setClassCached(pBadge, 'px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/45 text-[11px] font-black text-emerald-300 shrink-0');
@@ -2612,30 +2513,26 @@
                     }
 
                     if (state.pracPhase === 'result' && typeof state.frozenPureTouchMs === 'number') {
-                        const pureSnap = state.frozenPureTouchMs;
-                        const oneWay = getActiveOneWayRttMs();
-                        const srvSnap = Math.round(pureSnap + oneWay);
-
+                        const snapPureMs = state.frozenPureTouchMs;
                         if (state.pracClockMode === 'sim20') {
-                            setPracClockParts(formatHMSM(20 * 3600 * 1000 + pureSnap));
+                            setPracClockParts(formatHMSM(20 * 3600 * 1000 + snapPureMs));
                         } else {
                             setPracClockParts(serverKst.fullStr);
                         }
-
-                        if (pureSnap < 0 || srvSnap < 0) {
-                            const earlyAbs = Math.abs(Math.min(pureSnap, srvSnap));
+                        if (snapPureMs < 0) {
+                            const earlyAbs = Math.abs(snapPureMs);
                             setClassCached(pSrvEl, 'font-mono font-black text-[#FF3B3B] tracking-tight tabular-strict leading-none flex items-baseline justify-center');
-                            setPracRemainParts('00:00', `.${pad3(earlyAbs)}`, '얼리불발');
+                            setPracRemainParts('00:00', `.${pad3(earlyAbs)}`, '불발');
                             setClassCached(pRemEl, 'font-mono font-black text-[#FF3B3B] tabular-strict flex items-baseline');
                             setTextCached(pBadge, `-${earlyAbs}ms 불발`);
                             setClassCached(pBadge, 'px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-500/45 text-[11px] font-black text-rose-300 shrink-0');
                             setClassCached(pDot, 'w-2 h-2 rounded-full bg-rose-500');
                         } else {
                             setClassCached(pSrvEl, 'font-mono font-black text-emerald-400 tracking-tight tabular-strict leading-none flex items-baseline justify-center');
-                            setPracRemainParts('00:00', '.000', `서버 +${srvSnap}ms`);
+                            setPracRemainParts('00:00', '.000', 'OPEN!');
                             setClassCached(pRemEl, 'font-mono font-black text-emerald-400 tabular-strict flex items-baseline');
-                            setTextCached(pBadge, `도달 +${srvSnap}ms`);
-                            setClassCached(pBadge, 'px-2.5 py-1 rounded-xl bg-cyan-500/20 border border-cyan-500/45 text-[11px] font-black text-cyan-200 shrink-0');
+                            setTextCached(pBadge, `터치 +${snapPureMs}ms`);
+                            setClassCached(pBadge, 'px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-500/45 text-[11px] font-black text-sky-300 shrink-0');
                             setClassCached(pDot, 'w-2 h-2 rounded-full bg-emerald-400');
                         }
                     }
@@ -2647,10 +2544,10 @@
 
         /**
          * ============================================================================
-         * 8. 무경합 순차(Sequential) NTP 동기화 & 최소-RTT 50% 웨지 필터 (CORS 에러 제거)
+         * 8. 다중 표준시 최소-RTT 동기화 & 쿠팡플레이 Keep-Alive 6라운드 RTT 실측
          * ============================================================================
          */
-        async function fetchWithAbort(url, options = {}, timeoutMs = 2400) {
+        async function fetchWithAbort(url, options = {}, timeoutMs = 3200) {
             const controller = new AbortController();
             const timerId = setTimeout(() => controller.abort(), timeoutMs);
             try {
@@ -2667,7 +2564,7 @@
             str = str.replace(/\.(\d+)/, (_, frac) => {
                 const ms3 = frac.slice(0, 3).padEnd(3, '0');
                 const micro = frac.slice(3, 6);
-                if (micro.length > 0) subMs = parseInt(micro.padEnd(3, 0), 10) / 1000;
+                if (micro.length > 0) subMs = parseInt(micro.padEnd(3, '0'), 10) / 1000;
                 return '.' + ms3;
             });
             if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(str)) str += 'Z';
@@ -2678,20 +2575,20 @@
         async function sampleTimeApiUtc() {
             const t0 = performance.now();
             const localT0 = ANCHOR_WALL_UTC + (t0 - ANCHOR_PERF_MS);
-            const res = await fetchWithAbort(`https://timeapi.io/api/time/current/zone?timeZone=UTC&_n=${t0}_${Math.random().toString(36).slice(2, 6)}`, { method: 'GET' }, 2300);
+            const res = await fetchWithAbort(`https://timeapi.io/api/time/current/zone?timeZone=UTC&_n=${t0}`, { method: 'GET' }, 3200);
             const t1 = performance.now();
             if (!res.ok) throw new Error('timeapi');
             const json = await res.json();
             const serverUtcMs = parseIsoUtcMs(json.dateTime);
             if (!Number.isFinite(serverUtcMs)) throw new Error('invalid');
             const rtt = Math.max(1, t1 - t0);
-            return { offset: serverUtcMs - (localT0 + rtt / 2), rtt, src: 'TimeAPI' };
+            return { offset: serverUtcMs - (localT0 + rtt / 2), rtt };
         }
 
         async function sampleWorldTimeUtc() {
             const t0 = performance.now();
             const localT0 = ANCHOR_WALL_UTC + (t0 - ANCHOR_PERF_MS);
-            const res = await fetchWithAbort(`https://worldtimeapi.org/api/timezone/Etc/UTC?_n=${t0}_${Math.random().toString(36).slice(2, 6)}`, { method: 'GET' }, 2300);
+            const res = await fetchWithAbort(`https://worldtimeapi.org/api/timezone/Etc/UTC?_n=${t0}`, { method: 'GET' }, 3200);
             const t1 = performance.now();
             if (!res.ok) throw new Error('worldtime');
             const json = await res.json();
@@ -2699,21 +2596,20 @@
             if (!Number.isFinite(serverUtcMs) && typeof json.unixtime === 'number') serverUtcMs = json.unixtime * 1000;
             if (!Number.isFinite(serverUtcMs)) throw new Error('invalid');
             const rtt = Math.max(1, t1 - t0);
-            return { offset: serverUtcMs - (localT0 + rtt / 2), rtt, src: 'WorldTime' };
+            return { offset: serverUtcMs - (localT0 + rtt / 2), rtt };
         }
 
-        // 최소-RTT 하위 50% 웨지 필터: 비대칭 큐잉 지연 샘플을 원천 배제
-        function computeMinimumRttWedgeOffset(samples) {
+        function computeBestWedgeClockOffset(samples) {
             const valid = samples.filter((s) => s && Number.isFinite(s.offset) && Number.isFinite(s.rtt) && s.rtt > 0);
             if (!valid.length) return null;
 
             const sortedByRtt = [...valid].sort((a, b) => a.rtt - b.rtt);
             const keepCount = Math.max(1, Math.ceil(sortedByRtt.length * 0.5));
-            const fastestHalf = sortedByRtt.slice(0, keepCount);
+            const bestLowRtt = sortedByRtt.slice(0, keepCount);
 
             let weightSum = 0;
             let weightedOffset = 0;
-            for (const s of fastestHalf) {
+            for (const s of bestLowRtt) {
                 const w = 1 / Math.pow(Math.max(s.rtt, 1), 2);
                 weightSum += w;
                 weightedOffset += s.offset * w;
@@ -2721,75 +2617,63 @@
             const finalOffset = weightedOffset / weightSum;
 
             let varSum = 0;
-            for (const s of fastestHalf) {
+            for (const s of bestLowRtt) {
                 const w = 1 / Math.pow(Math.max(s.rtt, 1), 2);
                 varSum += w * Math.pow(s.offset - finalOffset, 2);
             }
-            const spread = fastestHalf.length > 1
+            const spread = bestLowRtt.length > 1
                 ? Math.sqrt(varSum / weightSum)
-                : Math.min(18, fastestHalf[0].rtt * 0.08);
+                : Math.max(2.0, bestLowRtt[0].rtt * 0.08);
 
             return {
                 offsetMs: finalOffset,
-                uncertaintyMs: Math.max(0.8, spread),
-                minRtt: fastestHalf[0].rtt
+                uncertaintyMs: Math.max(0.8, spread)
             };
         }
 
-        async function runWarmSequentialProbe(probeFn, rounds = 4) {
-            // 1회 DNS + TLS 1.3 핸드셰이크 웜업
-            const warm = await probeFn().catch(() => null);
-            if (!warm) return [];
+        async function calibrateTrueUtcOffset(rounds = 3) {
+            const [warmA, warmB] = await Promise.all([
+                sampleTimeApiUtc().then(() => sampleTimeApiUtc).catch(() => null),
+                sampleWorldTimeUtc().then(() => sampleWorldTimeUtc).catch(() => null)
+            ]);
 
-            // 웜 Keep-Alive 소켓에서 단일 비행(Single-Flight) 4회 순차 측정 (30ms 간격)
+            const liveProbes = [warmA, warmB].filter(Boolean);
+            if (!liveProbes.length) return false;
+
             const collected = [];
-            for (let i = 0; i < rounds; i++) {
-                await new Promise((res) => setTimeout(res, 30));
-                const sample = await probeFn().catch(() => null);
-                if (sample) collected.push(sample);
-            }
-            return collected.length >= 2 ? collected : [warm, ...collected];
-        }
-
-        async function calibrateTrueUtcOffset(isManual = false) {
-            const rounds = isManual ? 4 : 4;
-            // github.io에서 CORS 에러가 없는 순정 HTTPS JSON 표준시 서버 순차 단독 측정
-            let collected = await runWarmSequentialProbe(sampleTimeApiUtc, rounds);
-            if (collected.length < 2) {
-                const backup = await runWarmSequentialProbe(sampleWorldTimeUtc, rounds);
-                collected = [...collected, ...backup];
+            for (let r = 0; r < rounds; r++) {
+                for (const probeFn of liveProbes) {
+                    const sample = await probeFn().catch(() => null);
+                    if (sample) collected.push(sample);
+                }
+                if (r < rounds - 1) {
+                    await new Promise((res) => setTimeout(res, 25));
+                }
             }
 
-            const result = computeMinimumRttWedgeOffset(collected);
+            const result = computeBestWedgeClockOffset(collected);
             if (!result) return false;
-
-            // 백그라운드 30초 재동기화 시 기존 정밀도가 우수(<=25ms)한데 새 측정이 튄 경우(>60ms) 기존 클럭 보호!
-            if (!isManual && state.hasSyncedNtp && state.clockUncertaintyMs <= 25 && result.uncertaintyMs > 60) {
-                return true;
-            }
 
             if (!state.hasSyncedNtp) {
                 state.clockOffsetMs = result.offsetMs;
                 state.hasSyncedNtp = true;
             } else {
                 const diff = Math.abs(result.offsetMs - state.clockOffsetMs);
-                state.clockOffsetMs = (isManual && diff > 90)
-                    ? result.offsetMs
-                    : state.clockOffsetMs * 0.6 + result.offsetMs * 0.4;
+                state.clockOffsetMs = diff > 120 ? result.offsetMs : state.clockOffsetMs * 0.55 + result.offsetMs * 0.45;
             }
             state.clockUncertaintyMs = result.uncertaintyMs;
 
             const sign = state.clockOffsetMs >= 0 ? '+' : '';
-            $('#ntpStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
-            $('#ntpAccuracyText').textContent = `표준시 동기화됨 (${sign}${state.clockOffsetMs.toFixed(1)}ms · ±${state.clockUncertaintyMs.toFixed(1)}ms)`;
-            $('#syncPrecisionChip').textContent = `정밀도 ±${state.clockUncertaintyMs.toFixed(1)}ms`;
-            $('#metricClockOffset').textContent = `${sign}${state.clockOffsetMs.toFixed(1)}ms`;
+            setClassCached($('#ntpStatusDot'), 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0');
+            setTextCached($('#ntpAccuracyText'), `표준시 동기화됨 (${sign}${state.clockOffsetMs.toFixed(1)}ms · ±${state.clockUncertaintyMs.toFixed(1)}ms)`);
+            setTextCached($('#syncPrecisionChip'), `정밀도 ±${state.clockUncertaintyMs.toFixed(1)}ms`);
+            setTextCached($('#metricClockOffset'), `${sign}${state.clockOffsetMs.toFixed(1)}ms`);
             return true;
         }
 
         async function measureCoupangKeepAliveRtt() {
             const targetUrl = 'https://www.coupangplay.com/favicon.ico';
-            $('#rttMeasureState').textContent = '6R 단독 측정중...';
+            setTextCached($('#rttMeasureState'), '6R RTT 측정중...');
 
             try {
                 await fetchWithAbort(`${targetUrl}?_warm=${Date.now()}`, { mode: 'no-cors' }, 2000);
@@ -2817,21 +2701,24 @@
                 state.coupangRounds = samples;
                 state.coupangKeptIdx = best4.map((item) => item.idx);
                 state.measuredRttMs = state.hasMeasuredRtt ? state.measuredRttMs * 0.35 + trimmedRtt * 0.65 : trimmedRtt;
-                state.measuredLeadMs = Number((state.measuredRttMs / 2).toFixed(1));
+                state.measuredLeadMs = state.measuredRttMs / 2;
                 state.hasMeasuredRtt = true;
 
                 if (state.compMode === 'measured' && !state.manualPingEdited) {
                     const roundedPing = Math.max(1, Math.min(200, Math.round(state.measuredRttMs)));
                     state.pingMs = roundedPing;
                     if ($('#inpPingMs')) $('#inpPingMs').value = String(roundedPing);
-                    persistSuiteData();
                 }
 
-                $('#rttMeasureState').textContent = state.compMode === 'lockedPhone1'
-                    ? '현재 회선 측정됨 (선입력은 🔒1번폰 고정 유지)'
-                    : (state.compMode === 'mobile' ? '6R 측정됨 (안전 선입력 +6.3ms 유지중)' : '6R 실측 · 선입력 연동됨');
+                if (state.compMode === 'lockedPhone1') {
+                    setTextCached($('#rttMeasureState'), '1번폰 고정 유지중');
+                } else if (state.compMode === 'mobile') {
+                    setTextCached($('#rttMeasureState'), '6R 측정됨 (안전 +6.3ms 유지)');
+                } else {
+                    setTextCached($('#rttMeasureState'), '6R 실측 · 양방향 동기화됨');
+                }
             } else {
-                $('#rttMeasureState').textContent = '기본 +6.3ms 프로필 유지';
+                setTextCached($('#rttMeasureState'), '모바일 기본 프로필 유지');
             }
 
             if (state.coupangRounds.length === 6) {
@@ -2839,18 +2726,17 @@
                 $('#rttRoundsGrid').innerHTML = state.coupangRounds.map((rtt, idx) => {
                     const isKept = keptSet.has(idx);
                     const cls = isKept
-                        ? 'bg-[#10263a] border-cyan-400/50 text-cyan-200 font-bold'
+                        ? 'bg-[#152033] border-cyan-500/45 text-cyan-200 font-bold'
                         : 'bg-[#090c13] border-cardBorder text-slate-600 line-through';
-                    return `<div class="py-0.5 px-1 rounded-md border text-center font-mono text-[9.5px] tabular-strict truncate ${cls}">R${idx + 1} ${Math.round(rtt)}ms${isKept ? '✓' : ''}</div>`;
+                    return `<div class="py-0.5 px-0.5 rounded border text-center font-mono text-[9px] tabular-strict truncate ${cls}">R${idx + 1} ${Math.round(rtt)}ms</div>`;
                 }).join('');
             }
 
-            $('#metricValidRtt').textContent = `${state.measuredRttMs.toFixed(1)}ms`;
+            setTextCached($('#metricValidRtt'), `${state.measuredRttMs.toFixed(1)}ms`);
             refreshAllControlButtons();
             renderPracticeStatsUI();
         }
 
-        // [CRITICAL FIX] NTP 보정과 쿠팡 RTT 측정을 절대 동시에 실행하지 않고 순차(Sequential) 실행해 소켓 간섭 0% 달성!
         async function runFullSync(isManual = false) {
             if (state.isSyncing) return;
             if (!isManual && state.isLockedWindow) {
@@ -2859,19 +2745,14 @@
             }
             state.isSyncing = true;
             try {
-                // 1단계: 무경합 단독 소켓에서 표준시 최소-RTT 보정 먼저 완료
-                const ntpOk = await calibrateTrueUtcOffset(isManual);
-                if (!ntpOk && !state.hasSyncedNtp) {
-                    $('#ntpStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
-                    $('#ntpAccuracyText').textContent = '로컬 단조클럭 작동중 (±0.0ms)';
-                }
-
-                // 2단계: 표준시 보정이 완전히 끝난 뒤 쿠팡플레이 6R Keep-Alive RTT 단독 측정
+                const ntpOk = await calibrateTrueUtcOffset(isManual ? 4 : 3);
                 await measureCoupangKeepAliveRtt();
 
-                if (isManual) {
-                    showNotice(`순차 표준시 재동기화 완료! (정밀도 ±${state.clockUncertaintyMs.toFixed(1)}ms)`);
+                if (!ntpOk && !state.hasSyncedNtp) {
+                    setClassCached($('#ntpStatusDot'), 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0');
+                    setTextCached($('#ntpAccuracyText'), '로컬 단조클럭 작동중 (±0.0ms)');
                 }
+                if (isManual) showNotice('표준시 오차 및 쿠팡플레이 RTT 측정이 완료되었습니다.');
             } finally {
                 state.nextSyncCountdownSec = 30;
                 state.isSyncing = false;
@@ -2880,13 +2761,12 @@
 
         /**
          * ============================================================================
-         * 9. 이벤트 바인딩 및 부팅
+         * 9. 이벤트 바인딩 및 부팅 시퀀스
          * ============================================================================
          */
         window.addEventListener('DOMContentLoaded', () => {
-            checkIncomingQrUrlParams();
+            checkIncomingUrlSyncParams();
 
-            // 뷰 탭 전환
             $$('.view-tab-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     state.viewMode = btn.getAttribute('data-view');
@@ -2895,146 +2775,116 @@
             });
             window.addEventListener('resize', applyViewLayout);
 
-            // QR 모달 이벤트
-            $('#openQrSyncBtn').addEventListener('click', openQrSyncModal);
-            $('#btnTrainerQrSend').addEventListener('click', openQrSyncModal);
+            const openQrModal = () => {
+                refreshQrModalContent();
+                $('#qrSyncModal').classList.remove('hidden');
+            };
+            $('#openQrSyncBtn').addEventListener('click', openQrModal);
+            $('#btnTrainerQrSend').addEventListener('click', openQrModal);
             $('#closeQrModalBtn').addEventListener('click', () => $('#qrSyncModal').classList.add('hidden'));
             $('#qrSyncModal').addEventListener('click', (e) => {
-                if (e.target === $('#qrSyncModal')) $('#qrSyncModal').classList.add('hidden');
+                if (e.target.id === 'qrSyncModal') $('#qrSyncModal').classList.add('hidden');
             });
 
             $('#inpBaseHostUrl').addEventListener('input', (e) => {
                 const val = e.target.value.trim();
                 if (/^https?:\/\//i.test(val)) {
-                    localStorage.setItem(STORAGE_KEY_HOST_URL, val.split('?')[0]);
+                    try { localStorage.setItem(STORAGE_KEY_HOST_URL, val); } catch (_) {}
                 }
-                refreshQrModalContent();
+                const syncUrl = buildSyncUrl(val || getDefaultHostBaseUrl());
+                renderQrWithFallback(syncUrl);
             });
 
             $('#btnCopySyncUrl').addEventListener('click', () => {
                 const url = refreshQrModalContent();
                 copyTextSafe(url);
-                showNotice('📋 2번폰 동기화 링크가 복사되었습니다! 카톡이나 에어드롭으로 보내세요.');
+                showNotice('📋 2번 아이폰용 동기화 링크가 복사되었습니다!');
             });
 
             $('#btnWebShareUrl').addEventListener('click', async () => {
                 const url = refreshQrModalContent();
                 if (navigator.share) {
                     try {
-                        const mo = Math.round(state.manualAppOffsetMs || 0);
-                        const moTxt = mo > 0 ? `+${mo}ms` : `${mo}ms`;
                         await navigator.share({
-                            title: '쿠팡플레이 2번폰 유선랜 고정 시계',
-                            text: `비프 ${(state.redThresholdMs / 1000).toFixed(3)}s / 선입력 +${getExportActiveRttAndLead().lead.toFixed(1)}ms / 앱영점 ${moTxt}`,
+                            title: '쿠팡플레이 20:00 정각 시계 (1번폰 세팅 고정)',
+                            text: `비프 ${(state.redThresholdMs / 1000).toFixed(3)}s / 선입력 +${getExportActiveRttAndLead().lead.toFixed(1)}ms 고정`,
                             url
                         });
                         return;
                     } catch (_) {}
                 }
                 copyTextSafe(url);
-                showNotice('📋 동기화 링크가 클립보드에 복사되었습니다.');
+                showNotice('📋 동기화 링크가 복사되었습니다! 2번 아이폰으로 전송하세요.');
             });
 
             $('#btnCopyQuickCode').addEventListener('click', () => {
                 const code = buildQuickSyncCode();
                 copyTextSafe(code);
-                showNotice(`⚡ 세팅코드 [${code}] 복사 완료! 2번폰에 붙여넣으세요.`);
+                showNotice(`📋 세팅코드 [${code}] 복사 완료!`);
             });
 
             $('#btnApplyQuickCode').addEventListener('click', () => {
                 const raw = $('#inpApplyQuickCode').value;
-                if (parseAndApplyQuickCode(raw)) {
-                    $('#inpApplyQuickCode').value = '';
+                if (applyQuickSyncCodeString(raw)) {
+                    SoundEngine.unlock();
+                    requestScreenWakeLock();
+                    SoundEngine.cueBeep();
+                    $('#qrSyncModal').classList.add('hidden');
+                    showNotice(`🔒 1번폰 세팅 적용 완료! (${(state.redThresholdMs / 1000).toFixed(3)}s · +${state.lockedLeadMs.toFixed(1)}ms 고정)`);
                 } else {
-                    showNotice('⚠️ 코드 형식을 확인해 주세요 (예: 164-6.3-+40-A15)');
+                    showNotice('⚠️ 코드 형식을 확인하세요 (예: 164-6.3--141-A15)');
                 }
             });
 
-            // [신규] 쿠플 앱 영점 미세조정 슬라이더 (-300ms ~ +300ms) 및 원터치 스텝·정초 플래시 이벤트
-            const appOffsetSlider = $('#inpAppOffsetSlider');
-            if (appOffsetSlider) {
-                appOffsetSlider.addEventListener('input', (e) => {
-                    setManualAppOffsetMs(Number(e.target.value), false);
-                });
-                appOffsetSlider.addEventListener('change', (e) => {
-                    const v = Math.round(Number(e.target.value) || 0);
-                    setManualAppOffsetMs(v, true);
-                    showNotice(v === 0
-                        ? '🎛️ 쿠플 앱 영점이 표준 정각(0ms)으로 맞춰졌습니다.'
-                        : (v > 0
-                            ? `🎛️ 앱 영점 +${v}ms 늦춤 적용 (얼리 불발 방지 · 카운트다운과 비프가 ${v}ms 늦게 발화)`
-                            : `🎛️ 앱 영점 ${v}ms 당김 적용 (선오픈 대응 · 카운트다운과 비프가 ${Math.abs(v)}ms 일찍 발화)`));
-                });
-            }
-
-            $$('.mo-step-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const delta = parseInt(btn.getAttribute('data-mo-delta'), 10) || 0;
-                    setManualAppOffsetMs((state.manualAppOffsetMs || 0) + delta, true);
-                });
-            });
-
-            $('#btnResetAppOffset').addEventListener('click', () => {
-                setManualAppOffsetMs(0, true);
-                showNotice('🎛️ 쿠플 앱 영점 미세조정이 0ms로 초기화되었습니다.');
-            });
-
-            $('#btnToggleSecFlash').addEventListener('click', () => {
-                SoundEngine.tap();
-                state.secFlashEnabled = !state.secFlashEnabled;
-                persistSuiteData();
-                updateManualOffsetControlUI();
-                showNotice(state.secFlashEnabled
-                    ? '👁️ 정초 플래시 ON: 초가 바뀌는 순간 초록 불빛을 쿠플 앱 카운트다운 초(SS)와 맞춰보세요!'
-                    : '👁️ 정초 플래시 OFF');
-            });
-
-            // 2번 아이폰 QR 수신 완료 모달 활성화 버튼
-            $('#btnActivatePhone2Live').addEventListener('click', async () => {
+            $('#btnActivatePhone2Live').addEventListener('click', () => {
+                state.liveBeepMode = 'liveCue';
                 SoundEngine.unlock();
-                await requestScreenWakeLock();
+                requestScreenWakeLock();
                 SoundEngine.cueBeep();
                 $('#phone2ReceivedModal').classList.add('hidden');
-                showNotice(`🔊 아이폰 실전 준비 완료! ${(state.redThresholdMs / 1000).toFixed(3)}초(+${getActiveLeadMs().toFixed(1)}ms 고정)에 울립니다.`);
+                refreshAllControlButtons();
+                showNotice(`🔊 아이폰 실전 모드 활성화 완료! ${(state.redThresholdMs / 1000).toFixed(3)}초 비프음에 1번폰을 터치하세요.`);
             });
 
-            // 상단 사운드 & 재동기화
-            $('#audioUnlockBadge').addEventListener('click', async () => {
+            $('#audioUnlockBadge').addEventListener('click', () => {
                 if (state.liveBeepMode === 'mute') state.liveBeepMode = 'liveCue';
                 state.pracSoundEnabled = true;
                 SoundEngine.unlock();
-                await requestScreenWakeLock();
+                requestScreenWakeLock();
                 SoundEngine.cueBeep();
                 refreshAllControlButtons();
-                showNotice(`🔊 사운드 및 화면유지 활성화! ${(state.redThresholdMs / 1000).toFixed(3)}초에 울립니다.`);
+                showNotice(`🔊 사운드 & 화면유지 활성화 완료! (${(state.redThresholdMs / 1000).toFixed(3)}s 비프)`);
             });
 
             $('#resyncBtn').addEventListener('click', () => runFullSync(true));
 
-            // [좌측] 비프 테스트 & 10초 테스트
             $('#testCueBeepBtn').addEventListener('click', () => {
                 SoundEngine.unlock();
+                requestScreenWakeLock();
                 state.previewRedUntilPerf = performance.now() + 240;
                 SoundEngine.cueBeep();
-                showNotice(`🔊 ${(state.redThresholdMs / 1000).toFixed(3)}s 비프 테스트! 이 소리에 1번폰을 즉시 터치하세요.`);
+                showNotice(`🔊 ${(state.redThresholdMs / 1000).toFixed(3)}초 비프 테스트!`);
             });
 
             $('#test10sBtn').addEventListener('click', () => {
                 SoundEngine.unlock();
                 requestScreenWakeLock();
+                cancelActivePracticeRound();
+
                 if (state.testTargetUtcMs !== null) {
                     state.testTargetUtcMs = null;
+                    state.liveAudioRound.targetKey = '';
                     setTextCached($('#test10sBtn'), '⚡ 10초 테스트');
                     showNotice('테스트를 종료하고 실제 20:00:00 카운트다운으로 복귀했습니다.');
                     return;
                 }
-                cancelActivePracticeRound();
                 if (state.liveBeepMode === 'mute') state.liveBeepMode = 'liveCue';
                 refreshAllControlButtons();
                 SoundEngine.preTick();
-                state.testTargetUtcMs = getSyncedUtcMs() + getActiveLeadMs() + 10000;
+                state.testTargetUtcMs = getSyncedUtcMs() + getActiveLeadMs() - state.manualAppOffsetMs + 10000;
+                state.liveAudioRound.targetKey = '';
                 setTextCached($('#test10sBtn'), '✕ 테스트 종료');
-                showNotice(`⚡ 10초 테스트 시작: 3·2·1초 예비음(띡·띡·띡) 후 메인 비프(삐!)가 울립니다!`);
+                showNotice(`⚡ 10초 테스트: 띡·띡·띡 예비음 후 0.${pad3(state.redThresholdMs)}초에 울립니다!`);
             });
 
             $$('.beep-mode-btn').forEach((btn) => {
@@ -3049,27 +2899,52 @@
             $$('.vol-boost-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     state.volumeBoost = parseFloat(btn.getAttribute('data-volboost')) || 1.5;
-                    persistSuiteData();
                     SoundEngine.unlock();
                     SoundEngine.cueBeep();
+                    persistSuiteData();
                     refreshAllControlButtons();
                     showNotice(state.volumeBoost >= 1.4 ? '🔊 150% MAX 부스트 적용!' : '🔉 100% 기본 음량 적용!');
                 });
             });
 
-            $$('.comp-pill-btn, .comp-pill-btn-prac').forEach((btn) => {
+            const appOffsetSlider = $('#inpAppOffsetSlider');
+            if (appOffsetSlider) {
+                appOffsetSlider.value = String(state.manualAppOffsetMs);
+                appOffsetSlider.addEventListener('input', (e) => {
+                    setManualAppOffsetMs(Number(e.target.value), false);
+                });
+                appOffsetSlider.addEventListener('change', (e) => {
+                    setManualAppOffsetMs(Number(e.target.value), true);
+                });
+            }
+
+            $$('.mo-step-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
+                    const delta = parseInt(btn.getAttribute('data-mo-delta') || '0', 10);
                     SoundEngine.tap();
-                    const mode = normalizeCompMode(btn.getAttribute('data-comp'));
-                    setSharedCompMode(mode);
-                    const lead = getActiveLeadMs();
-                    showNotice(mode === 'lockedPhone1'
-                        ? `🔒 1번폰 고정 모드 (+${lead.toFixed(1)}ms) 활성화! 현재 기기 Wi-Fi 핑을 무시합니다.`
-                        : `📱 선입력 모드가 [+${lead.toFixed(1)}ms]로 동기화되었습니다.`);
+                    setManualAppOffsetMs(state.manualAppOffsetMs + delta, true);
                 });
             });
 
-            // [우측] 광클 연습기 메인 버튼 & 스페이스바
+            $('#btnResetAppOffset').addEventListener('click', () => {
+                SoundEngine.tap();
+                setManualAppOffsetMs(0, true);
+            });
+
+            $('#btnToggleSecFlash').addEventListener('click', () => {
+                SoundEngine.tap();
+                state.secFlashEnabled = !state.secFlashEnabled;
+                persistSuiteData();
+                refreshAllControlButtons();
+                showNotice(state.secFlashEnabled
+                    ? '👁️ 정초 플래시 ON: 쿠플 앱 카운트다운 초가 바뀔 때 초록 불빛과 박자를 비교하세요!'
+                    : '👁️ 정초 플래시가 꺼졌습니다.');
+            });
+
+            $$('.comp-pill-btn, .comp-pill-btn-prac').forEach((btn) => {
+                btn.addEventListener('click', () => setSharedCompMode(btn.getAttribute('data-comp')));
+            });
+
             const mainBtn = $('#btnMainAction');
             let lastPointerFire = 0;
             const triggerAction = (e) => {
@@ -3090,32 +2965,23 @@
                 }
             });
 
-            // 연습기 예비음(띡·띡·띡) ON/OFF 토글
-            $('#btnTogglePracPreTick').addEventListener('click', () => {
-                state.pracPreTickEnabled = !state.pracPreTickEnabled;
-                persistSuiteData();
-                refreshAllControlButtons();
-                if (state.pracPreTickEnabled) {
-                    SoundEngine.preTick();
-                    showNotice('🎵 연습 예비음 ON: 실전과 동일하게 3·2·1초(띡·띡·띡) 후 비프(삐!)가 울립니다.');
-                } else {
-                    showNotice('🔇 연습 예비음 OFF: 적색 비프음(삐!)만 단독으로 울립니다.');
-                }
-            });
-
             $('#btnModeSim20').addEventListener('click', () => {
                 SoundEngine.tap();
                 state.pracClockMode = 'sim20';
                 state.pracPhase = 'idle';
-                $('#lblTargetGoal').textContent = '목표 20:00:00.000';
+                setPracticeRhythmHighlight(0);
+                setTextCached($('#lblTargetGoal'), '목표 20:00:00.000');
                 refreshAllControlButtons();
+                updatePracticeActionBtn();
             });
             $('#btnModeRealtime').addEventListener('click', () => {
                 SoundEngine.tap();
                 state.pracClockMode = 'realtime';
                 state.pracPhase = 'idle';
-                $('#lblTargetGoal').textContent = '실시간 표준 서버시각';
+                setPracticeRhythmHighlight(0);
+                setTextCached($('#lblTargetGoal'), '실시간 표준 서버시각');
                 refreshAllControlButtons();
+                updatePracticeActionBtn();
             });
 
             $$('.cd-btn').forEach((btn) => {
@@ -3123,7 +2989,9 @@
                     SoundEngine.tap();
                     state.pracCdSec = Number(btn.dataset.cd);
                     state.pracPhase = 'idle';
+                    setPracticeRhythmHighlight(0);
                     refreshAllControlButtons();
+                    updatePracticeActionBtn();
                 });
             });
 
@@ -3153,6 +3021,17 @@
                 }
             });
 
+            $('#btnTogglePracPreTick').addEventListener('click', () => {
+                state.pracPreTickEnabled = !state.pracPreTickEnabled;
+                if (state.pracPreTickEnabled) SoundEngine.preTick();
+                persistSuiteData();
+                refreshAllControlButtons();
+                updatePracticeActionBtn();
+                showNotice(state.pracPreTickEnabled
+                    ? '🎵 광클 연습 예비음(띡·띡·띡) ON!'
+                    : '🔇 광클 연습 예비음 OFF (메인 비프만 울림)');
+            });
+
             $('#btnTestLoudBeep').addEventListener('click', () => {
                 SoundEngine.unlock();
                 SoundEngine.cueBeep();
@@ -3180,11 +3059,8 @@
                 state.pingMs = v;
                 state.manualPingEdited = true;
                 state.measuredRttMs = v;
-                state.measuredLeadMs = Number((v / 2).toFixed(1));
-                state.lockedRttMs = v;
-                state.lockedLeadMs = state.measuredLeadMs;
+                state.measuredLeadMs = v / 2;
                 e.target.value = String(v);
-                $('#metricValidRtt').textContent = `${state.measuredRttMs.toFixed(1)}ms`;
                 persistSuiteData();
                 refreshAllControlButtons();
                 renderPracticeStatsUI();
@@ -3193,7 +3069,7 @@
             $('#btnApplyRecommended').addEventListener('click', () => {
                 if (typeof state.recommendedRedMs === 'number') {
                     setSharedRedThresholdMs(state.recommendedRedMs, true);
-                    showNotice(`✅ 최적 시점 ${(state.redThresholdMs / 1000).toFixed(3)}초 적용 완료! 이제 [📲 2번폰 QR전송]을 누르세요.`);
+                    showNotice(`✅ 추천 시점 ${(state.redThresholdMs / 1000).toFixed(3)}초 적용 완료! [📲 2번폰 QR전송]으로 아이폰에 넘기세요.`);
                 }
             });
 
@@ -3209,7 +3085,7 @@
                     state.nextSyncCountdownSec -= 1;
                     if (state.nextSyncCountdownSec <= 0) runFullSync(false);
                     const lockEl = $('#lockWindowBadge');
-                    if (lockEl) lockEl.textContent = `🔓 자동보정 (${Math.max(0, state.nextSyncCountdownSec)}s)`;
+                    if (lockEl) setTextCached(lockEl, `🔓 자동보정 (${Math.max(0, state.nextSyncCountdownSec)}s)`);
                 }
             }, 1000);
 
@@ -3221,8 +3097,8 @@
                 }
             });
 
-            // 초기 부팅
             applyViewLayout();
+            setManualAppOffsetMs(state.manualAppOffsetMs, false);
             setSharedRedThresholdMs(state.redThresholdMs, false);
             updatePracticeActionBtn();
             requestAnimationFrame(renderMasterFrame);
