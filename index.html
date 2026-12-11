@@ -145,6 +145,37 @@
             color: #ff1a1a !important;
             transition: none !important;
         }
+
+        /* 쿠플 앱 영점 미세조정 커스텀 레인지 슬라이더 (모바일 터치 친화적 20px 핸들) */
+        .app-offset-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #334155 50%, #fb7185 100%);
+            outline: none;
+        }
+        .app-offset-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #f8fafc;
+            border: 2.5px solid #00A7F6;
+            box-shadow: 0 0 8px rgba(0, 167, 246, 0.55);
+            cursor: pointer;
+        }
+        .app-offset-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #f8fafc;
+            border: 2.5px solid #00A7F6;
+            box-shadow: 0 0 8px rgba(0, 167, 246, 0.55);
+            cursor: pointer;
+        }
     </style>
 </head>
 <body class="flex flex-col w-full h-[100dvh] overflow-hidden bg-matteBg">
@@ -328,8 +359,56 @@
                     </div>
                 </div>
 
-                <!-- 하단 사운드 & 4종 선입력 보정 컨트롤 덱 -->
+                <!-- 하단 사운드 & 쿠플 앱 영점 미세조정 슬라이더 & 4종 선입력 보정 컨트롤 덱 -->
                 <div class="shrink-0 flex flex-col gap-1.5">
+                    <!-- [신규] 🎛️ 쿠플 앱 영점 미세조정 슬라이더 (-300ms ~ +300ms) & 정초 플래시 대조기 -->
+                    <div class="p-2 rounded-lg bg-[#090c13] border border-cardBorder space-y-1.5">
+                        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-[10.5px] sm:text-[11px] font-extrabold text-slate-200 whitespace-nowrap">🎛️ 쿠플 앱 영점 미세조정</span>
+                                <span id="lblManualOffsetBadge" class="px-1.5 py-0.5 rounded bg-[#151d2e] border border-slate-700 font-mono text-[10px] font-extrabold text-slate-300 tabular-strict whitespace-nowrap">
+                                    0ms (표준 정각)
+                                </span>
+                            </div>
+                            <!-- 초 넘김 박자 대조용 '👁️ 정초 플래시' 미니 토글 -->
+                            <button id="btnToggleSecFlash" type="button"
+                                class="px-2 py-0.5 rounded-md bg-[#131b2b] hover:bg-[#1b263d] border border-slate-700 text-[10px] font-extrabold text-slate-300 flex items-center gap-1.5 btn-press shrink-0">
+                                <span id="secFlashIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span>
+                                <span>👁️ 정초 플래시 <strong id="lblSecFlashState" class="text-slate-400">OFF</strong></span>
+                            </button>
+                        </div>
+
+                        <!-- 슬라이더 바 (-300ms ~ +300ms) -->
+                        <div class="px-0.5 pt-0.5">
+                            <input
+                                id="inpAppOffsetSlider"
+                                type="range"
+                                min="-300"
+                                max="300"
+                                step="1"
+                                value="0"
+                                aria-label="쿠플 앱 영점 미세조정 슬라이더 (-300ms ~ +300ms)"
+                                class="app-offset-slider"
+                            />
+                            <div class="flex items-center justify-between text-[9.5px] font-bold text-slate-400 mt-0.5 tabular-strict">
+                                <span class="text-sky-300/90">◀ 비프 당김 (-300ms · 앱 먼저 열림)</span>
+                                <span class="text-slate-500 font-mono">0ms</span>
+                                <span class="text-rose-300/90">비프 늦춤 (+300ms · 얼리 방지) ▶</span>
+                            </div>
+                        </div>
+
+                        <!-- 1ms / 5ms / 20ms 원터치 미세조정 버튼 행 -->
+                        <div class="grid grid-cols-7 gap-1 pt-0.5">
+                            <button type="button" data-mo-delta="-20" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-sky-300 tabular-strict btn-press">-20ms</button>
+                            <button type="button" data-mo-delta="-5" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-sky-200 tabular-strict btn-press">-5ms</button>
+                            <button type="button" data-mo-delta="-1" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-slate-200 tabular-strict btn-press">-1ms</button>
+                            <button type="button" id="btnResetAppOffset" class="py-1 rounded bg-[#1b2436] hover:bg-[#25314a] border border-slate-600/80 text-[9.5px] font-black text-white btn-press truncate">0ms 초기화</button>
+                            <button type="button" data-mo-delta="1" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-slate-200 tabular-strict btn-press">+1ms</button>
+                            <button type="button" data-mo-delta="5" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-rose-200 tabular-strict btn-press">+5ms</button>
+                            <button type="button" data-mo-delta="20" class="mo-step-btn py-1 rounded bg-[#131a29] hover:bg-[#1c263b] border border-[#232f47] font-mono text-[10px] font-extrabold text-rose-300 tabular-strict btn-press">+20ms</button>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 xl:grid-cols-[1.65fr_1fr] gap-1.5">
                         <!-- 비프 모드 3종 -->
                         <div class="grid grid-cols-3 gap-1 bg-[#090c13] border border-cardBorder rounded-lg p-1">
@@ -677,8 +756,8 @@
                     <div id="qrSummaryStyle" class="text-xs font-extrabold text-amber-300 mt-0.5">강력알람(삐!)</div>
                 </div>
                 <div class="px-2 py-1.5 rounded-lg bg-[#121826]">
-                    <div class="text-[9.5px] text-slate-400 font-semibold">사운드 출력</div>
-                    <div id="qrSummaryVol" class="text-xs font-extrabold text-emerald-300 mt-0.5">150% MAX 부스트</div>
+                    <div class="text-[9.5px] text-slate-400 font-semibold">쿠플 앱 영점 &amp; 출력</div>
+                    <div id="qrSummaryVol" class="text-xs font-extrabold text-emerald-300 mt-0.5">영점 0ms · 150% MAX</div>
                 </div>
             </div>
 
@@ -723,7 +802,7 @@
                     <span class="text-[10.5px] font-extrabold text-slate-300">⚡ 빠른 세팅코드 (로컬 파일·오프라인 겸용)</span>
                     <div class="flex items-center gap-1.5">
                         <code id="lblQuickSyncCode" class="px-2 py-0.5 rounded bg-[#090c13] border border-indigo-400/50 font-mono text-xs font-black text-indigo-300 tabular-strict">
-                            164-6.3-A15
+                            164-6.3-0-A15
                         </code>
                         <button id="btnCopyQuickCode" type="button" class="px-2 py-0.5 rounded bg-[#1b2438] hover:bg-[#26324d] text-[10px] font-bold text-slate-200 btn-press">
                             코드 복사
@@ -735,7 +814,7 @@
                     <input
                         id="inpApplyQuickCode"
                         type="text"
-                        placeholder="2번폰일 경우 여기에 세팅코드 입력 (예: 164-6.3-A15)"
+                        placeholder="2번폰 세팅코드 입력 (예: 164-6.3-+40-A15)"
                         class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#090c13] border border-[#28354f] text-[11px] font-mono text-white focus:border-emerald-400 focus:outline-none"
                     />
                     <button id="btnApplyQuickCode" type="button"
@@ -925,6 +1004,8 @@
                 savedCompMode: 'mobile',
                 savedLockedRttMs: DEFAULT_MOBILE_RTT_MS,
                 savedLockedLeadMs: DEFAULT_MOBILE_LEAD_MS,
+                savedManualAppOffsetMs: 0,
+                savedSecFlashEnabled: false,
                 savedBeepStyle: 'alarm',
                 savedVolBoost: 1.5,
                 savedPracPreTick: true
@@ -961,6 +1042,10 @@
                     }
                     if (typeof p.savedLockedRttMs === 'number') merged.savedLockedRttMs = p.savedLockedRttMs;
                     if (typeof p.savedLockedLeadMs === 'number') merged.savedLockedLeadMs = p.savedLockedLeadMs;
+                    if (typeof p.savedManualAppOffsetMs === 'number' && p.savedManualAppOffsetMs >= -300 && p.savedManualAppOffsetMs <= 300) {
+                        merged.savedManualAppOffsetMs = Math.round(p.savedManualAppOffsetMs);
+                    }
+                    if (typeof p.savedSecFlashEnabled === 'boolean') merged.savedSecFlashEnabled = p.savedSecFlashEnabled;
                     if (p.savedBeepStyle === 'double' || p.savedBeepStyle === 'alarm') merged.savedBeepStyle = p.savedBeepStyle;
                     if (p.savedVolBoost === 1.0 || p.savedVolBoost === 1.5) merged.savedVolBoost = p.savedVolBoost;
                     if (typeof p.savedPracPreTick === 'boolean') merged.savedPracPreTick = p.savedPracPreTick;
@@ -999,6 +1084,8 @@
             // [공통 1:1 공유] 'lockedPhone1' | 'mobile' (기본 +6.3ms) | 'measured' | 'zero'
             compMode: initialSaved.savedCompMode,
             redThresholdMs: initialSaved.savedRedMs,
+            manualAppOffsetMs: initialSaved.savedManualAppOffsetMs, // 쿠플 앱 영점 미세조정 (-300ms ~ +300ms)
+            secFlashEnabled: initialSaved.savedSecFlashEnabled,     // 정초(.000) 시각 플래시 대조기
             beepStyle: initialSaved.savedBeepStyle,
             volumeBoost: initialSaved.savedVolBoost,
             pingMs: initialSaved.savedPingMs,
@@ -1081,6 +1168,8 @@
                 savedCompMode: state.compMode,
                 savedLockedRttMs: state.lockedRttMs,
                 savedLockedLeadMs: state.lockedLeadMs,
+                savedManualAppOffsetMs: state.manualAppOffsetMs,
+                savedSecFlashEnabled: state.secFlashEnabled,
                 savedBeepStyle: state.beepStyle,
                 savedVolBoost: state.volumeBoost,
                 savedPracPreTick: state.pracPreTickEnabled
@@ -1420,24 +1509,31 @@
             const { lead } = getExportActiveRttAndLead();
             const styleChar = state.beepStyle === 'double' ? 'D' : 'A';
             const volCode = state.volumeBoost >= 1.4 ? '15' : '10';
-            return `${state.redThresholdMs}-${lead.toFixed(1)}-${styleChar}${volCode}`;
+            const mo = Math.round(state.manualAppOffsetMs || 0);
+            const moStr = mo > 0 ? `+${mo}` : `${mo}`;
+            return `${state.redThresholdMs}-${lead.toFixed(1)}-${moStr}-${styleChar}${volCode}`;
         }
 
         function parseAndApplyQuickCode(rawCode) {
             if (typeof rawCode !== 'string') return false;
             const clean = rawCode.trim().toUpperCase();
-            const m = clean.match(/^(\d{2,3})-(\d{1,2}(?:\.\d)?)-([AD])(10|15)$/);
+            // 신규 포맷 (예: 164-6.3-+40-A15 / 164-6.3-0-A15) 및 구형 포맷 (164-6.3-A15) 모두 지원
+            const m = clean.match(/^(\d{2,3})-(\d{1,2}(?:\.\d)?)(?:-([+-]?\d{1,3}))?-([AD])(10|15)$/);
             if (!m) return false;
 
             const redMs = Math.max(10, Math.min(990, parseInt(m[1], 10)));
             const leadMs = Math.max(0, Math.min(99, parseFloat(m[2])));
-            const style = m[3] === 'D' ? 'double' : 'alarm';
-            const vol = m[4] === '10' ? 1.0 : 1.5;
+            const manualOffsetMs = m[3] !== undefined
+                ? Math.max(-300, Math.min(300, parseInt(m[3], 10) || 0))
+                : 0;
+            const style = m[4] === 'D' ? 'double' : 'alarm';
+            const vol = m[5] === '10' ? 1.0 : 1.5;
 
             applyTransferredPhone1Config({
                 redMs,
                 rttMs: Number((leadMs * 2).toFixed(1)),
                 leadMs,
+                manualAppOffsetMs: manualOffsetMs,
                 beepStyle: style,
                 volumeBoost: vol,
                 compMode: 'lockedPhone1',
@@ -1452,12 +1548,14 @@
             base = base.split('?')[0].split('#')[0];
 
             const { rtt, lead } = getExportActiveRttAndLead();
+            const mo = Math.round(state.manualAppOffsetMs || 0);
             const params = new URLSearchParams({
                 sync: '1',
                 red: String(state.redThresholdMs),
                 cue: String(state.redThresholdMs),
                 lead: lead.toFixed(1),
                 rtt: rtt.toFixed(1),
+                mo: String(mo),
                 mode: 'lockedPhone1',
                 style: state.beepStyle,
                 boost: state.volumeBoost.toFixed(1),
@@ -1509,11 +1607,14 @@
             const modeDesc = state.compMode === 'mobile'
                 ? '모바일기본'
                 : (state.compMode === 'zero' ? '순수정각' : (state.compMode === 'lockedPhone1' ? '1번고정' : '실측RTT/2'));
+            const mo = Math.round(state.manualAppOffsetMs || 0);
+            const moTxt = mo > 0 ? `+${mo}ms` : `${mo}ms`;
+            const volTxt = state.volumeBoost >= 1.4 ? '150% MAX' : '100%';
 
             $('#qrSummaryRed').textContent = `${(state.redThresholdMs / 1000).toFixed(3)}초`;
             $('#qrSummaryLead').textContent = `+${lead.toFixed(1)}ms (${modeDesc} · RTT ${rtt.toFixed(1)}ms)`;
             $('#qrSummaryStyle').textContent = state.beepStyle === 'double' ? '더블타격(띡띡!)' : '강력알람(삐!)';
-            $('#qrSummaryVol').textContent = state.volumeBoost >= 1.4 ? '150% MAX 부스트' : '100% 기본';
+            $('#qrSummaryVol').textContent = `앱영점 ${moTxt} · ${volTxt}`;
             $('#lblQuickSyncCode').textContent = buildQuickSyncCode();
 
             const baseInput = $('#inpBaseHostUrl');
@@ -1536,10 +1637,11 @@
             $('#qrSyncModal').classList.remove('hidden');
         }
 
-        function applyTransferredPhone1Config({ redMs, rttMs, leadMs, beepStyle, volumeBoost, compMode = 'lockedPhone1', showOverlay = true }) {
+        function applyTransferredPhone1Config({ redMs, rttMs, leadMs, manualAppOffsetMs = 0, beepStyle, volumeBoost, compMode = 'lockedPhone1', showOverlay = true }) {
             state.redThresholdMs = Math.max(10, Math.min(990, Math.round(redMs)));
             state.lockedLeadMs = Math.max(0, Number(leadMs.toFixed(1)));
             state.lockedRttMs = Math.max(0, Number((Number.isFinite(rttMs) ? rttMs : leadMs * 2).toFixed(1)));
+            state.manualAppOffsetMs = Math.max(-300, Math.min(300, Math.round(Number(manualAppOffsetMs) || 0)));
             state.beepStyle = beepStyle === 'double' ? 'double' : 'alarm';
             state.volumeBoost = volumeBoost === 1.0 ? 1.0 : 1.5;
             state.compMode = normalizeCompMode(compMode);
@@ -1558,8 +1660,10 @@
             if (showOverlay) {
                 const boostTxt = state.volumeBoost >= 1.4 ? '150% MAX' : '100%';
                 const styleTxt = state.beepStyle === 'double' ? '더블타격' : '강력알람';
+                const mo = state.manualAppOffsetMs;
+                const moTxt = mo === 0 ? '앱영점 0ms' : `앱영점 ${mo > 0 ? '+' + mo : mo}ms`;
                 $('#p2ModalSummaryText').textContent =
-                    `비프 ${(state.redThresholdMs / 1000).toFixed(3)}초 · 🔒 1번폰 고정 (+${getActiveLeadMs().toFixed(1)}ms) · ${styleTxt} (${boostTxt})`;
+                    `비프 ${(state.redThresholdMs / 1000).toFixed(3)}초 · 🔒 +${getActiveLeadMs().toFixed(1)}ms · ${moTxt} · ${styleTxt} (${boostTxt})`;
                 $('#qrSyncModal').classList.add('hidden');
                 $('#phone2ReceivedModal').classList.remove('hidden');
             }
@@ -1568,13 +1672,14 @@
         function checkIncomingQrUrlParams() {
             try {
                 const params = new URLSearchParams(window.location.search);
-                const hasSyncFlag = params.get('sync') === '1' || params.has('red') || params.has('cue');
+                const hasSyncFlag = params.get('sync') === '1' || params.has('red') || params.has('cue') || params.has('mo');
                 if (!hasSyncFlag) return false;
 
                 const rawCue = params.get('red') || params.get('cue') || '164';
                 const redMs = parseInt(rawCue, 10);
                 const leadMs = parseFloat(params.get('lead') || String(DEFAULT_MOBILE_LEAD_MS));
                 const rttMs = parseFloat(params.get('rtt') || String(leadMs * 2));
+                const manualOffsetMs = parseInt(params.get('mo') || '0', 10);
                 const style = params.get('style') === 'double' ? 'double' : 'alarm';
                 const rawBoost = params.get('boost') || params.get('vol') || '1.5';
                 const vol = parseFloat(rawBoost) === 1.0 ? 1.0 : 1.5;
@@ -1584,11 +1689,12 @@
                     window.history.replaceState({}, document.title, cleanUrl);
                 }
 
-                // 2번폰이 QR/링크로 열었을 때 무조건 lockedPhone1(+전송된 leadMs) 모드로 강제 잠금
+                // 2번폰이 QR/링크로 열었을 때 무조건 lockedPhone1(+전송된 leadMs) 및 앱 영점(mo)으로 강제 잠금
                 applyTransferredPhone1Config({
                     redMs: Number.isFinite(redMs) ? redMs : 164,
                     rttMs: Number.isFinite(rttMs) ? rttMs : DEFAULT_MOBILE_RTT_MS,
                     leadMs: Number.isFinite(leadMs) ? leadMs : DEFAULT_MOBILE_LEAD_MS,
+                    manualAppOffsetMs: Number.isFinite(manualOffsetMs) ? manualOffsetMs : 0,
                     beepStyle: style,
                     volumeBoost: vol,
                     compMode: 'lockedPhone1',
@@ -1644,22 +1750,9 @@
         }
 
         function setSharedCompMode(newMode) {
-            const norm = normalizeCompMode(newMode);
-            state.compMode = norm;
-            if (norm === 'lockedPhone1') {
-                if (!Number.isFinite(state.lockedLeadMs)) {
-                    state.lockedRttMs = DEFAULT_MOBILE_RTT_MS;
-                    state.lockedLeadMs = DEFAULT_MOBILE_LEAD_MS;
-                }
-            } else if (norm === 'measured') {
-                state.manualPingEdited = false;
-                const rttRound = Math.max(1, Math.round(state.measuredRttMs));
-                state.pingMs = rttRound;
-                if ($('#inpPingMs')) $('#inpPingMs').value = String(rttRound);
-            } else if (norm === 'mobile') {
-                state.pingMs = 13;
-                if ($('#inpPingMs')) $('#inpPingMs').value = '13';
-            }
+            state.compMode = normalizeCompMode(newMode);
+            state.liveAudioRound.targetKey = '';
+            state.lastHeroBannerKey = '';
             persistSuiteData();
             refreshAllControlButtons();
             renderPracticeStatsUI();
@@ -1677,19 +1770,78 @@
             if ($('#guideWhiteEndMs')) $('#guideWhiteEndMs').textContent = pad3(Math.min(999, clamped + 1));
             if ($('#guideRedStartMs')) $('#guideRedStartMs').textContent = pad3(clamped);
 
+            state.liveAudioRound.targetKey = '';
             state.lastHeroBannerKey = '';
+
             persistSuiteData();
             refreshAllControlButtons();
             renderPracticeStatsUI();
 
-            if (playPreview) SoundEngine.cueBeep();
+            if (playPreview) {
+                SoundEngine.cueBeep();
+            }
+        }
+
+        function setManualAppOffsetMs(newOffsetMs, playTickFeedback = false) {
+            const clamped = Math.max(-300, Math.min(300, Math.round(Number(newOffsetMs) || 0)));
+            state.manualAppOffsetMs = clamped;
+
+            // 오프셋 변경 시 예약된 실전 사운드 플래그를 안전하게 재무장(이미 지나간 구간은 캐치업 윈도우가 방어)
+            state.liveAudioRound.targetKey = '';
+            state.lastHeroBannerKey = '';
+
+            persistSuiteData();
+            refreshAllControlButtons();
+            if (playTickFeedback) {
+                SoundEngine.tap();
+            }
+        }
+
+        function updateManualOffsetControlUI() {
+            const mo = Math.round(state.manualAppOffsetMs || 0);
+            const slider = $('#inpAppOffsetSlider');
+            if (slider && Number(slider.value) !== mo) {
+                slider.value = String(mo);
+            }
+
+            const badge = $('#lblManualOffsetBadge');
+            if (badge) {
+                if (mo === 0) {
+                    badge.textContent = '0ms (표준 정각)';
+                    badge.className = 'px-1.5 py-0.5 rounded bg-[#151d2e] border border-slate-700 font-mono text-[10px] font-extrabold text-slate-300 tabular-strict whitespace-nowrap';
+                } else if (mo > 0) {
+                    badge.textContent = `+${mo}ms 늦춤 (얼리방지)`;
+                    badge.className = 'px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-500/60 font-mono text-[10px] font-extrabold text-rose-300 tabular-strict whitespace-nowrap';
+                } else {
+                    badge.textContent = `${mo}ms 당김 (선오픈 대응)`;
+                    badge.className = 'px-1.5 py-0.5 rounded bg-sky-950/70 border border-sky-500/60 font-mono text-[10px] font-extrabold text-sky-300 tabular-strict whitespace-nowrap';
+                }
+            }
+
+            const flashStateLbl = $('#lblSecFlashState');
+            const flashBtn = $('#btnToggleSecFlash');
+            if (flashStateLbl && flashBtn) {
+                flashStateLbl.textContent = state.secFlashEnabled ? 'ON' : 'OFF';
+                flashStateLbl.className = state.secFlashEnabled ? 'text-emerald-300' : 'text-slate-400';
+                flashBtn.className = state.secFlashEnabled
+                    ? 'px-2 py-0.5 rounded-md bg-emerald-950/50 border border-emerald-500/60 text-[10px] font-extrabold text-emerald-100 flex items-center gap-1.5 btn-press shrink-0'
+                    : 'px-2 py-0.5 rounded-md bg-[#131b2b] hover:bg-[#1b263d] border border-slate-700 text-[10px] font-extrabold text-slate-300 flex items-center gap-1.5 btn-press shrink-0';
+                if (!state.secFlashEnabled) {
+                    setClassCached($('#secFlashIndicatorDot'), 'w-2.5 h-2.5 rounded-full bg-slate-600 inline-block');
+                }
+            }
         }
 
         function refreshAllControlButtons() {
             const lead = getActiveLeadMs();
             const cue = state.redThresholdMs;
-            const pureBeepClock = formatHMSM(20 * 3600 * 1000 - Math.round(lead + cue));
-            const pureZeroClock = formatHMSM(20 * 3600 * 1000 - Math.round(lead));
+            const mo = Math.round(state.manualAppOffsetMs || 0);
+            const moSignedTxt = mo > 0 ? `+${mo}ms` : `${mo}ms`;
+            // 실제 순수 표준시 기준 비프 발화 시각 = 20:00:00.000 + 앱영점(mo) - 선입력(lead) - 비프시점(cue)
+            const pureBeepClock = formatHMSM(20 * 3600 * 1000 + mo - Math.round(lead + cue));
+            const pureZeroClock = formatHMSM(20 * 3600 * 1000 + mo - Math.round(lead));
+
+            updateManualOffsetControlUI();
 
             $$('.locked-lead-label').forEach((el) => {
                 el.textContent = `+${state.lockedLeadMs.toFixed(1)}ms`;
@@ -1700,16 +1852,18 @@
             $('#locked1NoticeLeadTxt').textContent = `+${state.lockedLeadMs.toFixed(1)}ms`;
             $('#metricActiveLead').textContent = `+${lead.toFixed(1)}ms`;
 
+            const moSummarySuffix = mo !== 0 ? ` + 앱영점 ${moSignedTxt}` : '';
+
             if (isLocked1) {
-                $('#compSummaryLabel').textContent = `🔒 1번폰 고정중 (+${lead.toFixed(1)}ms) · 비프 발화 ${pureBeepClock} → 1번폰 즉시 터치!`;
+                $('#compSummaryLabel').textContent = `비프 발화: ${pureBeepClock} (시점 ${cue}ms + 🔒1번폰 +${lead.toFixed(1)}ms${moSummarySuffix}) → 1번폰 터치!`;
                 $('#lblActiveLeadTag').textContent = `(🔒1번폰 +${lead.toFixed(1)}ms 고정)`;
                 $('#lblPracRemainCaption').textContent = `🔒 1번폰 고정 카운트다운 (+${lead.toFixed(1)}ms 적용)`;
             } else if (lead > 0) {
-                $('#compSummaryLabel').textContent = `비프 발화: ${pureBeepClock} (시점 ${cue}ms + 선입력 +${lead.toFixed(1)}ms) · 카운트다운 0점 = ${pureZeroClock}`;
+                $('#compSummaryLabel').textContent = `비프 발화: ${pureBeepClock} (시점 ${cue}ms + 선입력 +${lead.toFixed(1)}ms${moSummarySuffix}) · 0점 = ${pureZeroClock}`;
                 $('#lblActiveLeadTag').textContent = `(선입력 +${lead.toFixed(1)}ms 연동)`;
                 $('#lblPracRemainCaption').textContent = `실전 동일 선입력 보정 카운트다운 (+${lead.toFixed(1)}ms 적용)`;
             } else {
-                $('#compSummaryLabel').textContent = `비프 발화: ${pureBeepClock} (시점 ${cue}ms · 선입력 0.0ms 순수 서버정각 기준)`;
+                $('#compSummaryLabel').textContent = `비프 발화: ${pureBeepClock} (시점 ${cue}ms + 선입력 0.0ms${moSummarySuffix})`;
                 $('#lblActiveLeadTag').textContent = `(선입력 0.0ms 순수정각)`;
                 $('#lblPracRemainCaption').textContent = `순수 서버정각 카운트다운 (선입력 0.0ms)`;
             }
@@ -2109,14 +2263,17 @@
          * ============================================================================
          */
         function resolveTarget20hUtc(referenceUtcMs) {
+            const mo = Math.round(state.manualAppOffsetMs || 0);
+
             if (state.testTargetUtcMs !== null) {
-                if (referenceUtcMs - state.testTargetUtcMs > 5000) {
+                const effectiveTestUtcMs = state.testTargetUtcMs + mo;
+                if (referenceUtcMs - effectiveTestUtcMs > 5000) {
                     state.testTargetUtcMs = null;
                     setTextCached($('#test10sBtn'), '⚡ 10초 테스트');
                 } else {
                     return {
-                        targetUtcMs: state.testTargetUtcMs,
-                        targetKey: `TEST_${Math.round(state.testTargetUtcMs)}`,
+                        targetUtcMs: effectiveTestUtcMs,
+                        targetKey: `TEST_${Math.round(effectiveTestUtcMs)}`,
                         isTest: true,
                         isTomorrow: false
                     };
@@ -2125,16 +2282,18 @@
 
             const kstMs = referenceUtcMs + KST_OFFSET_MS;
             const kstMidnightMs = Math.floor(kstMs / DAY_MS) * DAY_MS;
-            let targetUtcMs = (kstMidnightMs + 20 * 3600 * 1000) - KST_OFFSET_MS;
+            let baseTargetUtcMs = (kstMidnightMs + 20 * 3600 * 1000) - KST_OFFSET_MS;
+            let effectiveTargetUtcMs = baseTargetUtcMs + mo;
             let isTomorrow = false;
 
-            if (referenceUtcMs - targetUtcMs > 5000) {
-                targetUtcMs += DAY_MS;
+            if (referenceUtcMs - effectiveTargetUtcMs > 5000) {
+                baseTargetUtcMs += DAY_MS;
+                effectiveTargetUtcMs = baseTargetUtcMs + mo;
                 isTomorrow = true;
             }
             return {
-                targetUtcMs,
-                targetKey: `LIVE_${Math.round(targetUtcMs)}`,
+                targetUtcMs: effectiveTargetUtcMs,
+                targetKey: `LIVE_${Math.round(effectiveTargetUtcMs)}`,
                 isTest: false,
                 isTomorrow
             };
@@ -2313,6 +2472,17 @@
                 const isManualPreviewRed = nowPerf < state.previewRedUntilPerf;
                 setTextCached($('#countdownHms'), cdHmsStr);
                 setTextCached($('#countdownMs'), isManualPreviewRed ? `.${pad3(cueMs)}` : `.${pad3(cdMsNum)}`);
+
+                // '👁️ 정초 플래시' 활성화 시 매 정초 전환 직후(.999 -> .900, 100ms 동안) 고휘도 에메랄드 인디케이터 점등
+                if (state.secFlashEnabled) {
+                    const isTopOfSecondFlash = remainMs > 0 ? (cdMsNum >= 890 || cdMsNum <= 25) : (Math.abs(remainMs % 1000) < 110);
+                    setClassCached(
+                        $('#secFlashIndicatorDot'),
+                        isTopOfSecondFlash
+                            ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] scale-125 inline-block'
+                            : 'w-2.5 h-2.5 rounded-full bg-slate-700 inline-block'
+                    );
+                }
 
                 const shouldMsBeRed = isManualPreviewRed ||
                     (remainMs > 0 && cdMsNum <= cueMs) ||
@@ -2751,9 +2921,11 @@
                 const url = refreshQrModalContent();
                 if (navigator.share) {
                     try {
+                        const mo = Math.round(state.manualAppOffsetMs || 0);
+                        const moTxt = mo > 0 ? `+${mo}ms` : `${mo}ms`;
                         await navigator.share({
                             title: '쿠팡플레이 2번폰 유선랜 고정 시계',
-                            text: `비프 ${(state.redThresholdMs / 1000).toFixed(3)}s / 1번폰 선입력 +${getExportWiredRttAndLead().lead.toFixed(1)}ms 고정 세팅`,
+                            text: `비프 ${(state.redThresholdMs / 1000).toFixed(3)}s / 선입력 +${getExportActiveRttAndLead().lead.toFixed(1)}ms / 앱영점 ${moTxt}`,
                             url
                         });
                         return;
@@ -2774,8 +2946,47 @@
                 if (parseAndApplyQuickCode(raw)) {
                     $('#inpApplyQuickCode').value = '';
                 } else {
-                    showNotice('⚠️ 코드 형식을 확인해 주세요 (예: 164-6.3-A15)');
+                    showNotice('⚠️ 코드 형식을 확인해 주세요 (예: 164-6.3-+40-A15)');
                 }
+            });
+
+            // [신규] 쿠플 앱 영점 미세조정 슬라이더 (-300ms ~ +300ms) 및 원터치 스텝·정초 플래시 이벤트
+            const appOffsetSlider = $('#inpAppOffsetSlider');
+            if (appOffsetSlider) {
+                appOffsetSlider.addEventListener('input', (e) => {
+                    setManualAppOffsetMs(Number(e.target.value), false);
+                });
+                appOffsetSlider.addEventListener('change', (e) => {
+                    const v = Math.round(Number(e.target.value) || 0);
+                    setManualAppOffsetMs(v, true);
+                    showNotice(v === 0
+                        ? '🎛️ 쿠플 앱 영점이 표준 정각(0ms)으로 맞춰졌습니다.'
+                        : (v > 0
+                            ? `🎛️ 앱 영점 +${v}ms 늦춤 적용 (얼리 불발 방지 · 카운트다운과 비프가 ${v}ms 늦게 발화)`
+                            : `🎛️ 앱 영점 ${v}ms 당김 적용 (선오픈 대응 · 카운트다운과 비프가 ${Math.abs(v)}ms 일찍 발화)`));
+                });
+            }
+
+            $$('.mo-step-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const delta = parseInt(btn.getAttribute('data-mo-delta'), 10) || 0;
+                    setManualAppOffsetMs((state.manualAppOffsetMs || 0) + delta, true);
+                });
+            });
+
+            $('#btnResetAppOffset').addEventListener('click', () => {
+                setManualAppOffsetMs(0, true);
+                showNotice('🎛️ 쿠플 앱 영점 미세조정이 0ms로 초기화되었습니다.');
+            });
+
+            $('#btnToggleSecFlash').addEventListener('click', () => {
+                SoundEngine.tap();
+                state.secFlashEnabled = !state.secFlashEnabled;
+                persistSuiteData();
+                updateManualOffsetControlUI();
+                showNotice(state.secFlashEnabled
+                    ? '👁️ 정초 플래시 ON: 초가 바뀌는 순간 초록 불빛을 쿠플 앱 카운트다운 초(SS)와 맞춰보세요!'
+                    : '👁️ 정초 플래시 OFF');
             });
 
             // 2번 아이폰 QR 수신 완료 모달 활성화 버튼
